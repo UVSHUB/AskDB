@@ -1,0 +1,42 @@
+# Secrets and environment variables (NEVER commit!)
+.env
+.env.*
+!.env.example
+
+# Database dumps, raw datasets, and instructor build kit (never commit raw Zomato data or large dumps)
+data/
+*.dump
+*.backup
+*.sql.gz
+*.zip
+*.tar.gz
+*.csv
+*.jsonl.bak
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Vector store / local caches
+.cache/
+vectorstore/
+*.faiss
+*.pkl
+*.sqlite
+*.db
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
+*.log
