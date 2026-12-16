@@ -23,6 +23,9 @@ from askdb.db.uploader import (
     parse_uploaded_file,
     upload_dataframe,
 )
+from askdb.neo4j.agent import AskDBNeo4jAgent, GraphAgentResponse
+from askdb.neo4j.connection import ReadOnlyNeo4j
+from askdb.neo4j.seed import seed_neo4j
 from askdb.retrieval.schema_catalog import SchemaCatalog
 
 app = FastAPI(
@@ -78,16 +81,40 @@ def get_agent(
     return AskDBAgent(ablation=ablation)
 
 
+@lru_cache(maxsize=8)
+def get_neo4j_agent(
+    answer_broad_with_assumptions: bool = True,
+    allow_general_fallback: bool = False,
+) -> AskDBNeo4jAgent:
+    return AskDBNeo4jAgent(
+        answer_broad_with_assumptions=answer_broad_with_assumptions,
+        allow_general_fallback=allow_general_fallback,
+    )
+
+
 @app.get("/")
 def root() -> dict[str, Any]:
     return {
-        "service": "AskDB — Talk-to-Your-Database Analyst",
+        "service": "AskDB — Talk-to-Your-Database Analyst (PostgreSQL + Neo4j)",
         "status": "running",
         "ui": "http://localhost:8501",
         "docs": "/docs",
         "health": "/health",
+        "neo4j_health": "/neo4j/health",
         "schema": "/schema",
-        "endpoints": ["GET /health", "GET /schema", "POST /ask", "POST /ask/stream"],
+        "neo4j_schema": "/neo4j/schema",
+        "endpoints": [
+            "GET /health",
+            "GET /schema",
+            "POST /ask",
+            "POST /ask/stream",
+            "POST /datasets/upload",
+            "GET /neo4j/health",
+            "GET /neo4j/schema",
+            "POST /neo4j/seed",
+            "POST /neo4j/ask",
+            "POST /neo4j/ask/stream",
+        ],
     }
 
 
@@ -223,4 +250,79 @@ def ask_stream(req: AskRequest) -> StreamingResponse:
             "Cache-Control": "no-cache",
             "X-Accel-Buffering": "no",
         },
+    )
+
+
+# ------------------------------------------------------------------
+# Neo4j (Text-to-Cypher Graph Engine) Endpoints
+# ------------------------------------------------------------------
+@app.get("/neo4j/health")
+def neo4j_health() -> dict[str, Any]:
+    settings = get_settings()
+    db = ReadOnlyNeo4j(settings)
+    try:
+        info = db.health_check()
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=f"Neo4j unreachable: {exc}") from exc
+    finally:
+        db.close()
+    return {"status": "ok", "neo4j": info, "llm_model": settings.llm_model}
+
+
+@app.get("/neo4j/schema")
+def neo4j_schema() -> dict[str, Any]:
+    db = ReadOnlyNeo4j(get_settings())
+    try:
+        return db.introspect_schema()
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=f"Neo4j schema error: {exc}") from exc
+    finally:
+        db.close()
+
+
+@app.post("/neo4j/seed")
+def neo4j_seed_endpoint() -> dict[str, Any]:
+    try:
+        counts = seed_neo4j(get_settings())
+        get_neo4j_agent.cache_clear()
+        return {"status": "seeded", **counts}
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Neo4j seed failed: {exc}") from exc
+
+
+@app.post("/neo4j/ask", response_model=GraphAgentResponse)
+def neo4j_ask(req: AskRequest) -> GraphAgentResponse:
+    agent = get_neo4j_agent(
+        answer_broad_with_assumptions=req.answer_broad_with_assumptions,
+        allow_general_fallback=req.allow_general_fallback,
+    )
+    tid = req.thread_id or str(uuid.uuid4())
+    try:
+        return agent.ask(req.question, thread_id=tid)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Neo4j agent failed: {exc}") from exc
+
+
+@app.post("/neo4j/ask/stream")
+def neo4j_ask_stream(req: AskRequest) -> StreamingResponse:
+    agent = get_neo4j_agent(
+        answer_broad_with_assumptions=req.answer_broad_with_assumptions,
+        allow_general_fallback=req.allow_general_fallback,
+    )
+    tid = req.thread_id or str(uuid.uuid4())
+
+    def event_generator() -> Iterator[str]:
+        try:
+            for item in agent.stream_ask(req.question, thread_id=tid):
+                event_type = item.get("event", "step")
+                payload = json.dumps(item, default=str, ensure_ascii=False)
+                yield f"event: {event_type}\ndata: {payload}\n\n"
+        except Exception as exc:
+            err_payload = json.dumps({"event": "error", "detail": str(exc)})
+            yield f"event: error\ndata: {err_payload}\n\n"
+
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )

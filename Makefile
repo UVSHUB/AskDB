@@ -1,4 +1,4 @@
-.PHONY: help up down logs restore seed roles install api ui test eval eval-smoke redteam
+.PHONY: help up up-neo4j up-all down logs restore seed seed-neo4j roles install api ui test eval eval-smoke redteam
 
 DUMP_FILE ?= data/askdb_sample.dump
 SPLIT ?= dev
@@ -7,8 +7,11 @@ CONFIG ?= full
 help:
 	@echo "AskDB commands:"
 	@echo "  make up          - Start PostgreSQL 16 via Docker Compose"
+	@echo "  make up-neo4j    - Start Neo4j 5 via Docker Compose"
+	@echo "  make up-all      - Start both PostgreSQL 16 and Neo4j 5"
 	@echo "  make restore     - Restore DUMP_FILE (default: data/askdb_sample.dump) into Postgres"
-	@echo "  make seed        - Load compact sample schema + fixture data (when dump not yet present)"
+	@echo "  make seed        - Load compact sample schema + fixture data into Postgres"
+	@echo "  make seed-neo4j  - Load Cricket, Zomato, and Flipkart knowledge graph into Neo4j"
 	@echo "  make roles       - Apply read-only role and hardening SQL (db/03_roles.sql)"
 	@echo "  make install     - Create .venv and install AskDB dependencies"
 	@echo "  make api         - Start FastAPI backend on port 8000"
@@ -19,6 +22,15 @@ help:
 
 up:
 	docker compose up -d postgres
+
+up-neo4j:
+	docker compose up -d neo4j
+
+up-all:
+	docker compose up -d postgres neo4j
+
+seed-neo4j:
+	.venv/bin/python -m askdb.neo4j.seed
 
 down:
 	docker compose down

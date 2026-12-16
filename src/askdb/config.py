@@ -36,6 +36,13 @@ class Settings(BaseSettings):
         alias="ASKDB_ADMIN_DSN",
     )
 
+    # Neo4j (Graph Text-to-Cypher engine)
+    neo4j_uri: str = Field(default="bolt://localhost:7687", alias="NEO4J_URI")
+    neo4j_user: str = Field(default="neo4j", alias="NEO4J_USER")
+    neo4j_password: str = Field(default="askdb_neo4j_dev", alias="NEO4J_PASSWORD")
+    neo4j_database: str = Field(default="neo4j", alias="NEO4J_DATABASE")
+    neo4j_max_estimated_rows: float = Field(default=500_000.0, alias="ASKDB_NEO4J_MAX_ESTIMATED_ROWS")
+
     # Guardrails
     allowed_schemas_raw: str = Field(
         default="cricket,zomato,flipkart,uploads",
