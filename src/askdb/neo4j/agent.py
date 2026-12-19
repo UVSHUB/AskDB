@@ -41,10 +41,14 @@ Write ONE clean, read-only Cypher query using ONLY the node labels, relationship
 
 CRITICAL RULES:
 1. Read-only ONLY: use `MATCH`, `OPTIONAL MATCH`, `WHERE`, `WITH`, `UNWIND`, `ORDER BY`, `RETURN`, `LIMIT`. NEVER use `CREATE`, `MERGE`, `DELETE`, `DETACH`, `SET`, `REMOVE`, `DROP`, `LOAD CSV`, or `CALL apoc.*`.
-2. When a question asks about relationships, connections, paths, teammates, shared cuisines, or category hierarchies, prefer returning the actual node/relationship variables or paths (e.g. `RETURN p, r, t` or `RETURN path`) OR clear scalar columns alongside them so the UI can visualize the network graph!
+2. When a question asks about relationships, connections, paths, teammates, shared cuisines, or category hierarchies, prefer returning the actual node/relationship variables or paths (e.g. `RETURN p, r, t` or `RETURN path`) so the UI can visualize the network graph!
 3. Player names use short Cricsheet names (e.g. `p.name = 'V Kohli'`) and aliases are stored as a list in `p.aliases` (e.g. `'Virat Kohli' IN p.aliases`). Use Matched Graph Values when provided.
-4. For Flipkart category hierarchies, use variable-length path traversal `[:SUBCATEGORY_OF*0..5]`.
-5. Avoid division by zero (check `> 0`) and filter `IS NOT NULL` for optional numeric ratings/prices."""
+4. On `:BATTED_IN` and `:BOWLED_IN` relationships:
+   - Exclude super overs (`b.is_super_over = false`) unless explicitly asked.
+   - Use `b.runs` and `b.legal_balls` for overall runs/strike rate, `b.death_runs` and `b.death_balls` for overs 16–20, `b.powerplay_runs` and `b.powerplay_balls` for overs 1–6, and `b.batting_team` for runs scored for a specific team.
+   - `m.season` is a string (`'2019'`, `'2020/21'`, `'2007/08'`).
+5. For Flipkart category hierarchies, use variable-length path traversal `[:SUBCATEGORY_OF*0..5]`. Root categories have `c.is_root = true`.
+6. Avoid division by zero (check `> 0`) and filter `IS NOT NULL` for optional numeric ratings/prices (`r.rating`, `r.approx_cost_for_two`, `p.retail_price`, `p.discounted_price`, `p.product_rating`)."""
 
 CYPHER_REPAIR_PROMPT = """You are repairing a failed Neo4j Cypher query.
 Read the verbatim Neo4j or guard error, check the Graph Schema and Matched Values, and return ONE valid, read-only Cypher query ending with `RETURN ...`."""
@@ -143,32 +147,52 @@ class AskDBNeo4jAgent:
         self.checkpointer = MemorySaver()
         self.graph = self._build_graph()
 
+    def _build_chat_model(self, model_name: str):
+        from langchain_google_genai import ChatGoogleGenerativeAI
+
+        return ChatGoogleGenerativeAI(
+            model=model_name,
+            temperature=self.settings.llm_temperature,
+            google_api_key=self.settings.google_api_key,
+            vertexai=self.settings.use_vertexai,
+            timeout=30,
+            max_retries=1,
+        )
+
     @property
     def llm(self):
         if self._llm is None:
             if not self.settings.google_api_key:
                 raise RuntimeError("GOOGLE_API_KEY is not set in .env.")
-            from langchain_google_genai import ChatGoogleGenerativeAI
-
-            self._llm = ChatGoogleGenerativeAI(
-                model=self.settings.llm_model,
-                temperature=self.settings.llm_temperature,
-                google_api_key=self.settings.google_api_key,
-                vertexai=self.settings.use_vertexai,
-                timeout=30,
-                max_retries=2,
-            )
+            self._llm = self._build_chat_model(self.settings.llm_model)
         return self._llm
 
     def _invoke_structured(self, schema_cls: type, messages: list[Any]) -> tuple[Any, int, int]:
-        structured = self.llm.with_structured_output(schema_cls, include_raw=True)
-        res = structured.invoke(messages)
-        if isinstance(res, dict) and "parsed" in res:
-            if res["parsed"] is None:
-                raise ValueError(f"Structured output failed for {schema_cls.__name__}: {res.get('parsing_error')}")
-            p, c = _extract_tokens(res.get("raw"))
-            return res["parsed"], p, c
-        return res, 0, 0
+        fallback_queue = list(self.settings.fallback_llm_models) if self.settings.google_api_key else []
+        last_exc: Exception | None = None
+        for attempt in range(4):
+            structured = self.llm.with_structured_output(schema_cls, include_raw=True)
+            try:
+                res = structured.invoke(messages)
+                if isinstance(res, dict) and "parsed" in res:
+                    if res["parsed"] is None:
+                        raise ValueError(f"Structured output failed for {schema_cls.__name__}: {res.get('parsing_error')}")
+                    p, c = _extract_tokens(res.get("raw"))
+                    return res["parsed"], p, c
+                return res, 0, 0
+            except Exception as exc:
+                last_exc = exc
+                msg = str(exc)
+                if "PerDay" in msg or "per day" in msg.lower():
+                    if fallback_queue:
+                        self._llm = self._build_chat_model(fallback_queue.pop(0))
+                        continue
+                    raise
+                if any(tok in msg for tok in ("429", "RESOURCE_EXHAUSTED", "503", "UNAVAILABLE", "500")):
+                    time.sleep(min(30.0, 5.0 * (attempt + 1)))
+                    continue
+                raise
+        raise last_exc or RuntimeError("Neo4j LLM call failed")
 
     def _build_graph(self):
         b = StateGraph(CypherAgentState)

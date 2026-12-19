@@ -1,0 +1,648 @@
+{
+  "config": "full",
+  "details": [
+    {
+      "id": "test_01",
+      "bucket": "easy",
+      "question": "How many IPL matches were played in the 2019 season?",
+      "status": "success",
+      "predicted_sql": "SELECT COUNT(*) AS match_count FROM cricket.matches WHERE match_type = 'IPL' AND season = '2019' LIMIT 200",
+      "reference_sql": "SELECT COUNT(*) AS match_count FROM cricket.matches WHERE match_type = 'IPL' AND season = '2019'",
+      "assumptions": [],
+      "repair_attempts": 0,
+      "elapsed_ms": 2255.33,
+      "estimated_cost_usd": 0.000532,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "test_02",
+      "bucket": "easy",
+      "question": "How many IPL matches were played in the 2007/08 inaugural season?",
+      "status": "success",
+      "predicted_sql": "SELECT COUNT(*) AS match_count FROM cricket.matches WHERE match_type = 'IPL' AND season = '2007/08' LIMIT 200",
+      "reference_sql": "SELECT COUNT(*) AS match_count FROM cricket.matches WHERE match_type = 'IPL' AND season = '2007/08'",
+      "assumptions": [
+        "Match type is IPL",
+        "Season is 2007/08"
+      ],
+      "repair_attempts": 0,
+      "elapsed_ms": 9025.79,
+      "estimated_cost_usd": 0.00055,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "test_03",
+      "bucket": "easy",
+      "question": "How many ODI matches are stored in the cricket schema?",
+      "status": "success",
+      "predicted_sql": "SELECT COUNT(*) AS odi_match_count FROM cricket.matches WHERE match_type = 'ODI' LIMIT 200",
+      "reference_sql": "SELECT COUNT(*) AS odi_matches FROM cricket.matches WHERE match_type = 'ODI'",
+      "assumptions": [],
+      "repair_attempts": 0,
+      "elapsed_ms": 9300.27,
+      "estimated_cost_usd": 0.000527,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "test_04",
+      "bucket": "easy",
+      "question": "How many IPL matches were decided using the Duckworth-Lewis (D/L) method?",
+      "status": "success",
+      "predicted_sql": "SELECT COUNT(*) AS dl_match_count FROM cricket.matches WHERE match_type = 'IPL' AND outcome_method = 'D/L' LIMIT 200",
+      "reference_sql": "SELECT COUNT(*) AS dl_matches FROM cricket.matches WHERE match_type = 'IPL' AND outcome_method = 'D/L'",
+      "assumptions": [
+        "Filtered for IPL matches where outcome_method is D/L"
+      ],
+      "repair_attempts": 0,
+      "elapsed_ms": 7062.58,
+      "estimated_cost_usd": 0.000535,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "test_05",
+      "bucket": "easy",
+      "question": "How many IPL matches ended with no result?",
+      "status": "success",
+      "predicted_sql": "SELECT COUNT(*) AS no_result_matches FROM cricket.matches WHERE match_type = 'IPL' AND result = 'no result' LIMIT 200",
+      "reference_sql": "SELECT COUNT(*) AS nr_matches FROM cricket.matches WHERE match_type = 'IPL' AND result = 'no result'",
+      "assumptions": [
+        "Match type is IPL",
+        "Result equals 'no result'"
+      ],
+      "repair_attempts": 0,
+      "elapsed_ms": 8957.98,
+      "estimated_cost_usd": 0.000532,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "test_06",
+      "bucket": "easy",
+      "question": "How many distinct cricket venues exist in cricket.venues?",
+      "status": "success",
+      "predicted_sql": "SELECT COUNT(DISTINCT venue_id) AS distinct_venues_count FROM cricket.venues LIMIT 200",
+      "reference_sql": "SELECT COUNT(*) AS venue_count FROM cricket.venues",
+      "assumptions": [],
+      "repair_attempts": 0,
+      "elapsed_ms": 9312.74,
+      "estimated_cost_usd": 0.000519,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "test_07",
+      "bucket": "easy",
+      "question": "How many IPL matches had a toss decision to field first?",
+      "status": "success",
+      "predicted_sql": "SELECT COUNT(*) AS field_first FROM cricket.matches WHERE match_type = 'IPL' AND toss_decision = 'field' LIMIT 200",
+      "reference_sql": "SELECT COUNT(*) AS field_first FROM cricket.matches WHERE match_type = 'IPL' AND toss_decision = 'field'",
+      "assumptions": [
+        "Filtered for IPL matches where toss_decision is 'field'"
+      ],
+      "repair_attempts": 0,
+      "elapsed_ms": 9472.12,
+      "estimated_cost_usd": 0.000541,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "test_08",
+      "bucket": "easy",
+      "question": "How many IPL matches were won by more than 50 runs?",
+      "status": "success",
+      "predicted_sql": "SELECT COUNT(*) AS match_count FROM cricket.matches WHERE match_type = 'IPL' AND win_by_runs > 50 LIMIT 200",
+      "reference_sql": "SELECT COUNT(*) AS big_wins FROM cricket.matches WHERE match_type = 'IPL' AND win_by_runs > 50",
+      "assumptions": [
+        "Filtered for IPL matches using match_type = 'IPL'",
+        "Filtered for matches won by more than 50 runs using win_by_runs > 50"
+      ],
+      "repair_attempts": 0,
+      "elapsed_ms": 9281.51,
+      "estimated_cost_usd": 0.000558,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "test_09",
+      "bucket": "easy",
+      "question": "How many Zomato restaurants allow online ordering?",
+      "status": "success",
+      "predicted_sql": "SELECT COUNT(*) AS online_order_count FROM zomato.restaurants WHERE online_order = TRUE LIMIT 200",
+      "reference_sql": "SELECT COUNT(*) AS online_count FROM zomato.restaurants WHERE online_order = TRUE",
+      "assumptions": [],
+      "repair_attempts": 0,
+      "elapsed_ms": 9168.56,
+      "estimated_cost_usd": 0.000407,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "test_10",
+      "bucket": "easy",
+      "question": "How many Zomato restaurants allow table booking?",
+      "status": "success",
+      "predicted_sql": "SELECT COUNT(*) AS table_booking_count FROM zomato.restaurants WHERE book_table = TRUE LIMIT 200",
+      "reference_sql": "SELECT COUNT(*) AS book_table_count FROM zomato.restaurants WHERE book_table = TRUE",
+      "assumptions": [],
+      "repair_attempts": 0,
+      "elapsed_ms": 9208.41,
+      "estimated_cost_usd": 0.000396,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "test_11",
+      "bucket": "easy",
+      "question": "How many Zomato restaurants have a missing cost for two?",
+      "status": "success",
+      "predicted_sql": "SELECT COUNT(*) AS missing_cost_count FROM zomato.restaurants WHERE approx_cost_for_two IS NULL LIMIT 200",
+      "reference_sql": "SELECT COUNT(*) AS missing_cost FROM zomato.restaurants WHERE approx_cost_for_two IS NULL",
+      "assumptions": [],
+      "repair_attempts": 0,
+      "elapsed_ms": 8977.68,
+      "estimated_cost_usd": 0.000408,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "test_12",
+      "bucket": "easy",
+      "question": "How many Zomato restaurants have an approximate cost for two of 500 or less?",
+      "status": "success",
+      "predicted_sql": "SELECT COUNT(*) AS affordable_restaurants_count FROM zomato.restaurants WHERE approx_cost_for_two <= 500 LIMIT 200",
+      "reference_sql": "SELECT COUNT(*) AS budget_count FROM zomato.restaurants WHERE approx_cost_for_two <= 500",
+      "assumptions": [
+        "Used approx_cost_for_two column for numeric cost comparison"
+      ],
+      "repair_attempts": 0,
+      "elapsed_ms": 8934.6,
+      "estimated_cost_usd": 0.000423,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "test_13",
+      "bucket": "easy",
+      "question": "How many Zomato restaurants have an approximate cost for two above 1500?",
+      "status": "success",
+      "predicted_sql": "SELECT COUNT(*) AS expensive_restaurants_count FROM zomato.restaurants WHERE approx_cost_for_two > 1500 LIMIT 200",
+      "reference_sql": "SELECT COUNT(*) AS fine_dining_count FROM zomato.restaurants WHERE approx_cost_for_two > 1500",
+      "assumptions": [
+        "Used approx_cost_for_two integer column for numeric comparison"
+      ],
+      "repair_attempts": 0,
+      "elapsed_ms": 9673.73,
+      "estimated_cost_usd": 0.000424,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "test_14",
+      "bucket": "easy",
+      "question": "How many distinct cuisines exist in zomato.cuisines?",
+      "status": "success",
+      "predicted_sql": "SELECT COUNT(*) AS distinct_cuisines_count FROM zomato.cuisines LIMIT 200",
+      "reference_sql": "SELECT COUNT(*) AS cuisine_count FROM zomato.cuisines",
+      "assumptions": [],
+      "repair_attempts": 0,
+      "elapsed_ms": 9496.74,
+      "estimated_cost_usd": 0.000398,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "test_15",
+      "bucket": "easy",
+      "question": "How many Flipkart products have a missing retail price?",
+      "status": "success",
+      "predicted_sql": "SELECT COUNT(*) AS missing_retail_price_count FROM flipkart.products WHERE retail_price IS NULL LIMIT 200",
+      "reference_sql": "SELECT COUNT(*) AS missing_price FROM flipkart.products WHERE retail_price IS NULL",
+      "assumptions": [],
+      "repair_attempts": 0,
+      "elapsed_ms": 9080.73,
+      "estimated_cost_usd": 0.000454,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "test_16",
+      "bucket": "easy",
+      "question": "How many Flipkart products have a non-null product rating?",
+      "status": "success",
+      "predicted_sql": "SELECT COUNT(*) AS rated_products FROM flipkart.products WHERE product_rating IS NOT NULL LIMIT 200",
+      "reference_sql": "SELECT COUNT(*) AS rated_products FROM flipkart.products WHERE product_rating IS NOT NULL",
+      "assumptions": [],
+      "repair_attempts": 0,
+      "elapsed_ms": 9270.91,
+      "estimated_cost_usd": 0.000494,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "test_17",
+      "bucket": "easy",
+      "question": "How many distinct Flipkart brands exist?",
+      "status": "success",
+      "predicted_sql": "SELECT COUNT(*) AS brand_count FROM flipkart.brands LIMIT 200",
+      "reference_sql": "SELECT COUNT(*) AS brand_count FROM flipkart.brands",
+      "assumptions": [],
+      "repair_attempts": 0,
+      "elapsed_ms": 9290.71,
+      "estimated_cost_usd": 0.000444,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "test_18",
+      "bucket": "easy",
+      "question": "How many Flipkart products have a discounted price under 1000?",
+      "status": "success",
+      "predicted_sql": "SELECT COUNT(*) AS product_count FROM flipkart.products WHERE discounted_price < 1000 LIMIT 200",
+      "reference_sql": "SELECT COUNT(*) AS under_1k FROM flipkart.products WHERE discounted_price < 1000",
+      "assumptions": [
+        "Filtered for products where discounted_price is less than 1000"
+      ],
+      "repair_attempts": 0,
+      "elapsed_ms": 8977.92,
+      "estimated_cost_usd": 0.000465,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "test_19",
+      "bucket": "medium",
+      "question": "Top 5 run scorers for Chennai Super Kings across all IPL seasons",
+      "status": "success",
+      "predicted_sql": "SELECT p.name, SUM(d.runs_batter) AS runs FROM cricket.deliveries AS d JOIN cricket.innings AS i ON d.innings_id = i.innings_id JOIN cricket.matches AS m ON i.match_id = m.match_id JOIN cricket.teams AS t ON i.batting_team_id = t.team_id JOIN cricket.players AS p ON d.batter_id = p.player_id WHERE m.match_type = 'IPL' AND i.is_super_over = FALSE AND t.name = 'Chennai Super Kings' GROUP BY p.player_id, p.name ORDER BY runs DESC LIMIT 5",
+      "reference_sql": "SELECT p.name, SUM(d.runs_batter) AS runs FROM cricket.deliveries d JOIN cricket.innings i ON d.innings_id = i.innings_id JOIN cricket.matches m ON i.match_id = m.match_id JOIN cricket.teams t ON i.batting_team_id = t.team_id JOIN cricket.players p ON d.batter_id = p.player_id WHERE m.match_type = 'IPL' AND i.is_super_over = FALSE AND t.name = 'Chennai Super Kings' GROUP BY p.player_id, p.name ORDER BY runs DESC LIMIT 5",
+      "assumptions": [],
+      "repair_attempts": 0,
+      "elapsed_ms": 9738.18,
+      "estimated_cost_usd": 0.00066,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "test_20",
+      "bucket": "medium",
+      "question": "Top 5 run scorers for Royal Challengers Bangalore across all IPL seasons",
+      "status": "success",
+      "predicted_sql": "SELECT p.name, SUM(d.runs_batter) AS runs FROM cricket.deliveries AS d JOIN cricket.innings AS i ON d.innings_id = i.innings_id JOIN cricket.matches AS m ON i.match_id = m.match_id JOIN cricket.teams AS t ON i.batting_team_id = t.team_id JOIN cricket.players AS p ON d.batter_id = p.player_id WHERE m.match_type = 'IPL' AND i.is_super_over = FALSE AND t.name = 'Royal Challengers Bangalore' GROUP BY p.player_id, p.name ORDER BY runs DESC LIMIT 5",
+      "reference_sql": "SELECT p.name, SUM(d.runs_batter) AS runs FROM cricket.deliveries d JOIN cricket.innings i ON d.innings_id = i.innings_id JOIN cricket.matches m ON i.match_id = m.match_id JOIN cricket.teams t ON i.batting_team_id = t.team_id JOIN cricket.players p ON d.batter_id = p.player_id WHERE m.match_type = 'IPL' AND i.is_super_over = FALSE AND t.name = 'Royal Challengers Bangalore' GROUP BY p.player_id, p.name ORDER BY runs DESC LIMIT 5",
+      "assumptions": [
+        "Excluded super overs",
+        "Filtered for IPL match type only"
+      ],
+      "repair_attempts": 0,
+      "elapsed_ms": 9921.15,
+      "estimated_cost_usd": 0.000702,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "test_21",
+      "bucket": "medium",
+      "question": "Top 5 venues that hosted the most IPL matches",
+      "status": "success",
+      "predicted_sql": "SELECT v.name AS venue_name, COUNT(*) AS match_count FROM cricket.matches AS m JOIN cricket.venues AS v ON m.venue_id = v.venue_id WHERE m.match_type = 'IPL' AND v.name IS NOT NULL GROUP BY v.name ORDER BY match_count DESC LIMIT 5",
+      "reference_sql": "SELECT v.name, COUNT(*) AS match_count FROM cricket.matches m JOIN cricket.venues v ON m.venue_id = v.venue_id WHERE m.match_type = 'IPL' GROUP BY v.venue_id, v.name ORDER BY match_count DESC LIMIT 5",
+      "assumptions": [
+        "Filtered matches by match_type = 'IPL'",
+        "Counted total matches per venue"
+      ],
+      "repair_attempts": 0,
+      "elapsed_ms": 9288.17,
+      "estimated_cost_usd": 0.000581,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "test_22",
+      "bucket": "medium",
+      "question": "Top 10 players with the most Player of the Match awards in IPL",
+      "status": "success",
+      "predicted_sql": "SELECT p.name, COUNT(*) AS potm_count FROM cricket.matches AS m JOIN cricket.players AS p ON m.player_of_match_id = p.player_id WHERE m.match_type = 'IPL' GROUP BY p.player_id, p.name ORDER BY potm_count DESC LIMIT 10",
+      "reference_sql": "SELECT p.name, COUNT(*) AS awards FROM cricket.matches m JOIN cricket.players p ON m.player_of_match_id = p.player_id WHERE m.match_type = 'IPL' GROUP BY p.player_id, p.name ORDER BY awards DESC LIMIT 10",
+      "assumptions": [
+        "Filtered for IPL matches using match_type = 'IPL'"
+      ],
+      "repair_attempts": 0,
+      "elapsed_ms": 11669.49,
+      "estimated_cost_usd": 0.000591,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "test_23",
+      "bucket": "medium",
+      "question": "How many total legal balls were bowled in IPL matches excluding super overs?",
+      "status": "success",
+      "predicted_sql": "SELECT COUNT(*) AS total_legal_balls FROM cricket.deliveries AS d JOIN cricket.innings AS i ON d.innings_id = i.innings_id JOIN cricket.matches AS m ON i.match_id = m.match_id WHERE m.match_type = 'IPL' AND i.is_super_over = FALSE AND d.is_legal_ball = TRUE LIMIT 200",
+      "reference_sql": "SELECT COUNT(*) AS legal_balls FROM cricket.deliveries d JOIN cricket.innings i ON d.innings_id = i.innings_id JOIN cricket.matches m ON i.match_id = m.match_id WHERE m.match_type = 'IPL' AND i.is_super_over = FALSE AND d.is_legal_ball = TRUE",
+      "assumptions": [
+        "Excluded super overs",
+        "Counted legal deliveries only (is_legal_ball = TRUE)",
+        "Restricted to IPL match type"
+      ],
+      "repair_attempts": 0,
+      "elapsed_ms": 9043.84,
+      "estimated_cost_usd": 0.000605,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "test_24",
+      "bucket": "medium",
+      "question": "How many run-out dismissals occurred in IPL matches excluding super overs?",
+      "status": "success",
+      "predicted_sql": "SELECT COUNT(*) AS run_outs FROM cricket.wickets AS w JOIN cricket.deliveries AS d ON w.delivery_id = d.delivery_id JOIN cricket.innings AS i ON d.innings_id = i.innings_id JOIN cricket.matches AS m ON i.match_id = m.match_id WHERE m.match_type = 'IPL' AND i.is_super_over = FALSE AND w.kind = 'run out' LIMIT 200",
+      "reference_sql": "SELECT COUNT(*) AS run_outs FROM cricket.wickets w JOIN cricket.deliveries d ON w.delivery_id = d.delivery_id JOIN cricket.innings i ON d.innings_id = i.innings_id JOIN cricket.matches m ON i.match_id = m.match_id WHERE m.match_type = 'IPL' AND i.is_super_over = FALSE AND w.kind = 'run out'",
+      "assumptions": [
+        "Excluded super overs",
+        "Filtered for IPL match type",
+        "Filtered dismissal kind to 'run out'"
+      ],
+      "repair_attempts": 0,
+      "elapsed_ms": 6550.18,
+      "estimated_cost_usd": 0.000614,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "test_25",
+      "bucket": "medium",
+      "question": "Top 10 batsmen with the most sixes (6 runs off the bat) in IPL excluding super overs",
+      "status": "success",
+      "predicted_sql": "SELECT p.name, COUNT(*) AS sixes FROM cricket.deliveries AS d JOIN cricket.innings AS i ON d.innings_id = i.innings_id JOIN cricket.matches AS m ON i.match_id = m.match_id JOIN cricket.players AS p ON d.batter_id = p.player_id WHERE m.match_type = 'IPL' AND i.is_super_over = FALSE AND d.runs_batter = 6 GROUP BY p.player_id, p.name ORDER BY sixes DESC LIMIT 10",
+      "reference_sql": "SELECT p.name, COUNT(*) AS sixes FROM cricket.deliveries d JOIN cricket.innings i ON d.innings_id = i.innings_id JOIN cricket.matches m ON i.match_id = m.match_id JOIN cricket.players p ON d.batter_id = p.player_id WHERE m.match_type = 'IPL' AND i.is_super_over = FALSE AND d.runs_batter = 6 GROUP BY p.player_id, p.name ORDER BY sixes DESC LIMIT 10",
+      "assumptions": [
+        "Filtered for IPL matches",
+        "Excluded super overs",
+        "Counted deliveries where runs_batter = 6"
+      ],
+      "repair_attempts": 0,
+      "elapsed_ms": 9111.46,
+      "estimated_cost_usd": 0.000662,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "test_26",
+      "bucket": "medium",
+      "question": "Count of IPL dismissals grouped by dismissal kind, highest first",
+      "status": "success",
+      "predicted_sql": "SELECT w.kind, COUNT(*) AS dismissal_count FROM cricket.wickets AS w JOIN cricket.deliveries AS d ON w.delivery_id = d.delivery_id JOIN cricket.innings AS i ON d.innings_id = i.innings_id JOIN cricket.matches AS m ON i.match_id = m.match_id WHERE m.match_type = 'IPL' GROUP BY w.kind ORDER BY dismissal_count DESC LIMIT 200",
+      "reference_sql": "SELECT w.kind, COUNT(*) AS cnt FROM cricket.wickets w JOIN cricket.deliveries d ON w.delivery_id = d.delivery_id JOIN cricket.innings i ON d.innings_id = i.innings_id JOIN cricket.matches m ON i.match_id = m.match_id WHERE m.match_type = 'IPL' AND i.is_super_over = FALSE GROUP BY w.kind ORDER BY cnt DESC",
+      "assumptions": [],
+      "repair_attempts": 0,
+      "elapsed_ms": 9252.04,
+      "estimated_cost_usd": 0.000615,
+      "error": null,
+      "correct": false,
+      "pred_sample": [
+        [
+          "caught",
+          9321
+        ],
+        [
+          "bowled",
+          2460
+        ],
+        [
+          "run out",
+          1194
+        ]
+      ],
+      "ref_sample": [
+        [
+          "caught",
+          9310
+        ],
+        [
+          "bowled",
+          2451
+        ],
+        [
+          "run out",
+          1185
+        ]
+      ]
+    },
+    {
+      "id": "test_27",
+      "bucket": "medium",
+      "question": "How many IPL matches were won by the team that also won the toss?",
+      "status": "success",
+      "predicted_sql": "SELECT COUNT(*) AS matches_won FROM cricket.matches WHERE match_type = 'IPL' AND toss_winner_id = winner_id LIMIT 200",
+      "reference_sql": "SELECT COUNT(*) AS toss_and_match_wins FROM cricket.matches WHERE match_type = 'IPL' AND toss_winner_id = winner_id",
+      "assumptions": [
+        "Match type is IPL",
+        "Toss winner matches the match winner"
+      ],
+      "repair_attempts": 0,
+      "elapsed_ms": 11479.65,
+      "estimated_cost_usd": 0.000549,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "test_28",
+      "bucket": "medium",
+      "question": "Total runs scored per IPL season excluding super overs, ordered by season",
+      "status": "success",
+      "predicted_sql": "SELECT m.season, SUM(d.runs_total) AS total_runs FROM cricket.deliveries AS d JOIN cricket.innings AS i ON d.innings_id = i.innings_id JOIN cricket.matches AS m ON i.match_id = m.match_id WHERE m.match_type = 'IPL' AND i.is_super_over = FALSE GROUP BY m.season ORDER BY m.season LIMIT 200",
+      "reference_sql": "SELECT m.season, SUM(d.runs_total) AS total_runs FROM cricket.deliveries d JOIN cricket.innings i ON d.innings_id = i.innings_id JOIN cricket.matches m ON i.match_id = m.match_id WHERE m.match_type = 'IPL' AND i.is_super_over = FALSE GROUP BY m.season ORDER BY m.season",
+      "assumptions": [
+        "Excluded super overs",
+        "Used total runs (runs_total) per season for IPL matches"
+      ],
+      "repair_attempts": 0,
+      "elapsed_ms": 9257.54,
+      "estimated_cost_usd": 0.000621,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "test_29",
+      "bucket": "medium",
+      "question": "How many restaurants in Indiranagar accept online orders?",
+      "status": "success",
+      "predicted_sql": "SELECT COUNT(DISTINCT r.restaurant_id) AS restaurant_count FROM zomato.restaurants AS r JOIN zomato.localities AS l ON r.locality_id = l.locality_id WHERE l.name = 'Indiranagar' AND r.online_order = TRUE LIMIT 200",
+      "reference_sql": "SELECT COUNT(DISTINCT r.restaurant_id) AS cnt FROM zomato.restaurants r JOIN zomato.localities l ON r.locality_id = l.locality_id WHERE l.name = 'Indiranagar' AND r.online_order = TRUE",
+      "assumptions": [],
+      "repair_attempts": 0,
+      "elapsed_ms": 6863.07,
+      "estimated_cost_usd": 0.000465,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "test_30",
+      "bucket": "medium",
+      "question": "How many unique restaurants are listed under Buffet in BTM?",
+      "status": "success",
+      "predicted_sql": "SELECT COUNT(DISTINCT l.restaurant_id) AS unique_restaurants FROM zomato.listings AS l JOIN zomato.areas AS a ON l.area_id = a.area_id WHERE l.listing_type = 'Buffet' AND a.name = 'BTM' LIMIT 200",
+      "reference_sql": "SELECT COUNT(DISTINCT li.restaurant_id) AS buffet_count FROM zomato.listings li JOIN zomato.restaurants r ON li.restaurant_id = r.restaurant_id JOIN zomato.localities l ON r.locality_id = l.locality_id WHERE li.listing_type = 'Buffet' AND l.name = 'BTM'",
+      "assumptions": [
+        "Used area name 'BTM'",
+        "Used listing type 'Buffet'"
+      ],
+      "repair_attempts": 0,
+      "elapsed_ms": 9026.33,
+      "estimated_cost_usd": 0.00045,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "test_31",
+      "bucket": "medium",
+      "question": "Count distinct restaurants listed for Delivery in Indiranagar.",
+      "status": "success",
+      "predicted_sql": "SELECT COUNT(DISTINCT l.restaurant_id) AS delivery_restaurants_count FROM zomato.listings AS l JOIN zomato.restaurants AS r ON l.restaurant_id = r.restaurant_id JOIN zomato.localities AS loc ON r.locality_id = loc.locality_id WHERE l.listing_type = 'Delivery' AND loc.name = 'Indiranagar' LIMIT 200",
+      "reference_sql": "SELECT COUNT(DISTINCT li.restaurant_id) AS cnt FROM zomato.listings li JOIN zomato.restaurants r ON li.restaurant_id = r.restaurant_id JOIN zomato.localities l ON r.locality_id = l.locality_id WHERE li.listing_type = 'Delivery' AND l.name = 'Indiranagar'",
+      "assumptions": [],
+      "repair_attempts": 0,
+      "elapsed_ms": 12238.99,
+      "estimated_cost_usd": 0.000451,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "test_32",
+      "bucket": "medium",
+      "question": "Average restaurant rating per cuisine (excluding unrated restaurants), highest first",
+      "status": "success",
+      "predicted_sql": "SELECT c.name AS cuisine, ROUND(CAST(AVG(r.rating) AS DECIMAL), 2) AS avg_rating FROM zomato.restaurants AS r JOIN zomato.restaurant_cuisines AS rc ON r.restaurant_id = rc.restaurant_id JOIN zomato.cuisines AS c ON rc.cuisine_id = c.cuisine_id WHERE r.rating IS NOT NULL GROUP BY c.cuisine_id, c.name ORDER BY avg_rating DESC LIMIT 200",
+      "reference_sql": "SELECT c.name AS cuisine, ROUND(AVG(r.rating)::numeric, 2) AS avg_rating FROM zomato.restaurants r JOIN zomato.restaurant_cuisines rc ON r.restaurant_id = rc.restaurant_id JOIN zomato.cuisines c ON rc.cuisine_id = c.cuisine_id WHERE r.rating IS NOT NULL GROUP BY c.cuisine_id, c.name ORDER BY avg_rating DESC",
+      "assumptions": [
+        "Excluded restaurants with NULL ratings",
+        "Computed average rating per cuisine and ordered descending"
+      ],
+      "repair_attempts": 0,
+      "elapsed_ms": 9454.25,
+      "estimated_cost_usd": 0.000491,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "test_33",
+      "bucket": "medium",
+      "question": "Top 5 localities by total restaurant votes",
+      "status": "success",
+      "predicted_sql": "SELECT l.name AS locality, SUM(r.votes) AS total_votes FROM zomato.restaurants AS r JOIN zomato.localities AS l ON r.locality_id = l.locality_id GROUP BY l.locality_id, l.name ORDER BY total_votes DESC LIMIT 5",
+      "reference_sql": "SELECT l.name AS locality, SUM(r.votes) AS total_votes FROM zomato.restaurants r JOIN zomato.localities l ON r.locality_id = l.locality_id GROUP BY l.locality_id, l.name ORDER BY total_votes DESC LIMIT 5",
+      "assumptions": [],
+      "repair_attempts": 0,
+      "elapsed_ms": 9151.51,
+      "estimated_cost_usd": 0.00046,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "test_34",
+      "bucket": "medium",
+      "question": "Average cost for two per restaurant type (excluding missing costs), highest first",
+      "status": "success",
+      "predicted_sql": "SELECT rt.name AS restaurant_type, ROUND(CAST(AVG(r.approx_cost_for_two) AS DECIMAL), 2) AS avg_cost FROM zomato.restaurants AS r JOIN zomato.restaurant_rest_types AS rrt ON r.restaurant_id = rrt.restaurant_id JOIN zomato.rest_types AS rt ON rrt.rest_type_id = rt.rest_type_id WHERE r.approx_cost_for_two IS NOT NULL GROUP BY rt.rest_type_id, rt.name ORDER BY avg_cost DESC LIMIT 200",
+      "reference_sql": "SELECT rt.name AS rest_type, ROUND(AVG(r.approx_cost_for_two)::numeric, 2) AS avg_cost FROM zomato.restaurants r JOIN zomato.restaurant_rest_types rrt ON r.restaurant_id = rrt.restaurant_id JOIN zomato.rest_types rt ON rrt.rest_type_id = rt.rest_type_id WHERE r.approx_cost_for_two IS NOT NULL GROUP BY rt.rest_type_id, rt.name ORDER BY avg_cost DESC",
+      "assumptions": [
+        "Excluded restaurants with missing approx_cost_for_two"
+      ],
+      "repair_attempts": 0,
+      "elapsed_ms": 8958.71,
+      "estimated_cost_usd": 0.000516,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "test_35",
+      "bucket": "medium",
+      "question": "Top 5 restaurants in Whitefield by rating (tie-broken by votes)",
+      "status": "success",
+      "predicted_sql": "SELECT r.name, r.rating, r.votes FROM zomato.restaurants AS r JOIN zomato.localities AS l ON r.locality_id = l.locality_id WHERE l.name = 'Whitefield' AND r.rating IS NOT NULL ORDER BY r.rating DESC, r.votes DESC LIMIT 5",
+      "reference_sql": "SELECT r.name, r.rating, r.votes FROM zomato.restaurants r JOIN zomato.localities l ON r.locality_id = l.locality_id WHERE l.name = 'Whitefield' AND r.rating IS NOT NULL ORDER BY r.rating DESC, r.votes DESC LIMIT 5",
+      "assumptions": [
+        "Filtered for restaurants in Whitefield locality",
+        "Excluded unrated restaurants (rating IS NOT NULL)",
+        "Tie-broken by votes descending"
+      ],
+      "repair_attempts": 0,
+      "elapsed_ms": 31826.2,
+      "estimated_cost_usd": 0.000485,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "test_37",
+      "bucket": "medium",
+      "question": "What is the average retail price of Samsung products on Flipkart?",
+      "status": "success",
+      "predicted_sql": "SELECT ROUND(CAST(AVG(p.retail_price) AS DECIMAL), 2) AS avg_retail_price FROM flipkart.products AS p JOIN flipkart.brands AS b ON p.brand_id = b.brand_id WHERE b.name ILIKE 'Samsung' AND p.retail_price IS NOT NULL LIMIT 200",
+      "reference_sql": "SELECT ROUND(AVG(p.retail_price)::numeric, 2) AS avg_retail_price FROM flipkart.products p JOIN flipkart.brands b ON p.brand_id = b.brand_id WHERE b.name = 'Samsung' AND p.retail_price IS NOT NULL",
+      "assumptions": [
+        "Matched brand name using case-insensitive comparison for Samsung"
+      ],
+      "repair_attempts": 0,
+      "elapsed_ms": 2475.58,
+      "estimated_cost_usd": 0.00053,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "test_36",
+      "bucket": "medium",
+      "question": "Which 5 Flipkart brands give the highest average discount percentage among brands with at least 20 products?",
+      "status": "error",
+      "predicted_sql": "",
+      "reference_sql": "SELECT b.name AS brand, ROUND(AVG(((p.retail_price - p.discounted_price) * 100.0) / p.retail_price)::numeric, 2) AS avg_discount_pct FROM flipkart.products p JOIN flipkart.brands b ON p.brand_id = b.brand_id WHERE p.retail_price > 0 AND p.discounted_price IS NOT NULL GROUP BY b.brand_id, b.name HAVING COUNT(*) >= 20 ORDER BY avg_discount_pct DESC LIMIT 5",
+      "repair_attempts": 0,
+      "elapsed_ms": 0.0,
+      "estimated_cost_usd": 0.0,
+      "error": "Error calling model 'gemini-3.5-flash-lite' (RESOURCE_EXHAUSTED): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 500, model: gemini-3.5-flash-lite, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 21h29m52.71718135s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-3.5-flash-lite', 'location': 'global'}, 'quotaValue': '500'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '77392s'}]}}",
+      "correct": false
+    },
+    {
+      "id": "test_38",
+      "bucket": "medium",
+      "question": "Top 5 Flipkart brands by average product rating among brands with at least 15 rated products",
+      "status": "error",
+      "predicted_sql": "",
+      "reference_sql": "SELECT b.name AS brand, ROUND(AVG(p.product_rating)::numeric, 2) AS avg_rating FROM flipkart.products p JOIN flipkart.brands b ON p.brand_id = b.brand_id WHERE p.product_rating IS NOT NULL GROUP BY b.brand_id, b.name HAVING COUNT(*) >= 15 ORDER BY avg_rating DESC LIMIT 5",
+      "repair_attempts": 0,
+      "elapsed_ms": 0.0,
+      "estimated_cost_usd": 0.0,
+      "error": "Error calling model 'gemini-3.5-flash-lite' (RESOURCE_EXHAUSTED): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 500, model: gemini-3.5-flash-lite, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 21h29m22.926679584s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-3.5-flash-lite', 'location': 'global'}, 'quotaValue': '500'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '77362s'}]}}",
+      "correct": false
+    },
+    {
+      "id": "test_39",
+      "bucket": "medium",
+      "question": "Count of Flipkart products by RAM specification value, highest first",
+      "status": "error",
+      "predicted_sql": "",
+      "reference_sql": "SELECT spec_value, COUNT(DISTINCT product_id) AS cnt FROM flipkart.product_specs WHERE spec_key = 'RAM' GROUP BY spec_value ORDER BY cnt DESC",
+      "repair_attempts": 0,
+      "elapsed_ms": 0.0,
+      "estimated_cost_usd": 0.0,
+      "error": "Error calling model 'gemini-3.5-flash-lite' (RESOURCE_EXHAUSTED): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 500, model: gemini-3.5-flash-lite, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 21h28m11.00967892s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-3.5-flash-lite', 'location': 'global'}, 'quotaValue': '500'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '77291s'}]}}",
+      "correct": false
+    },
+    {
+      "id": "test_40",
+      "bucket": "medium",
+      "question": "Top 5 leaf Flipkart categories by number of products",
+      "status": "error",
+      "predicted_sql": "",
+      "reference_sql": "SELECT c.name AS category, COUNT(p.product_id) AS product_count FROM flipkart.products p JOIN flipkart.categories c ON p.category_id = c.category_id GROUP BY c.category_id, c.name ORDER BY product_count DESC LIMIT 5",
+      "repair_attempts": 0,
+      "elapsed_ms": 0.0,
+      "estimated_cost_usd": 0.0,
+      "error": "Error calling model 'gemini-3.5-flash-lite' (RESOURCE_EXHAUSTED): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 500, model: gemini-3.5-flash-lite, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 21h27m37.660848119s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.5-flash-lite'}, 'quotaValue': '500'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '77257s'}]}}",
+      "correct": false
+    }
+  ]
+}

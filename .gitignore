@@ -35,8 +35,9 @@ vectorstore/
 *.sqlite
 *.db
 
-# OS / IDE
+# OS / IDE / Agent local config
 .DS_Store
 .vscode/
 .idea/
+.agents/
 *.log

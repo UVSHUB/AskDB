@@ -1,4 +1,4 @@
-.PHONY: help up up-neo4j up-all down logs restore seed seed-neo4j roles install api ui test eval eval-smoke redteam
+.PHONY: help up up-neo4j up-all down logs restore seed seed-neo4j sync-neo4j roles install api ui test eval eval-smoke redteam
 
 DUMP_FILE ?= data/askdb_sample.dump
 SPLIT ?= dev
@@ -11,10 +11,11 @@ help:
 	@echo "  make up-all      - Start both PostgreSQL 16 and Neo4j 5"
 	@echo "  make restore     - Restore DUMP_FILE (default: data/askdb_sample.dump) into Postgres"
 	@echo "  make seed        - Load compact sample schema + fixture data into Postgres"
-	@echo "  make seed-neo4j  - Load Cricket, Zomato, and Flipkart knowledge graph into Neo4j"
+	@echo "  make seed-neo4j  - Load compact demo graph into Neo4j"
+	@echo "  make sync-neo4j  - Sync all live PostgreSQL data (cricket, zomato, flipkart) into Neo4j"
 	@echo "  make roles       - Apply read-only role and hardening SQL (db/03_roles.sql)"
 	@echo "  make install     - Create .venv and install AskDB dependencies"
-	@echo "  make api         - Start FastAPI backend on port 8000"
+	@echo "  make api         - Start FastAPI backend on port 8008"
 	@echo "  make ui          - Start Streamlit UI on port 8501"
 	@echo "  make test        - Run unit and validator tests"
 	@echo "  make eval        - Run evaluation harness (SPLIT=dev|test|smoke CONFIG=baseline|schema_rag|value_linking|few_shot|full)"
@@ -31,6 +32,9 @@ up-all:
 
 seed-neo4j:
 	.venv/bin/python -m askdb.neo4j.seed
+
+sync-neo4j:
+	.venv/bin/python -m askdb.neo4j.sync
 
 down:
 	docker compose down
@@ -56,7 +60,7 @@ install:
 	.venv/bin/pip install -e ".[dev]"
 
 api:
-	.venv/bin/uvicorn askdb.api.main:app --host 0.0.0.0 --port 8000 --reload
+	.venv/bin/uvicorn askdb.api.main:app --host 127.0.0.1 --port 8008 --reload
 
 ui:
 	.venv/bin/streamlit run ui/app.py

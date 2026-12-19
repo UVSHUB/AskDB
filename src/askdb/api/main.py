@@ -26,6 +26,7 @@ from askdb.db.uploader import (
 from askdb.neo4j.agent import AskDBNeo4jAgent, GraphAgentResponse
 from askdb.neo4j.connection import ReadOnlyNeo4j
 from askdb.neo4j.seed import seed_neo4j
+from askdb.neo4j.sync import sync_postgres_to_neo4j
 from askdb.retrieval.schema_catalog import SchemaCatalog
 
 app = FastAPI(
@@ -288,6 +289,17 @@ def neo4j_seed_endpoint() -> dict[str, Any]:
         return {"status": "seeded", **counts}
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Neo4j seed failed: {exc}") from exc
+
+
+@app.post("/neo4j/sync")
+def neo4j_sync_endpoint() -> dict[str, Any]:
+    """Synchronize live PostgreSQL data (cricket, zomato, flipkart) into Neo4j."""
+    try:
+        stats = sync_postgres_to_neo4j(get_settings())
+        get_neo4j_agent.cache_clear()
+        return {"status": "synced", **stats}
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Neo4j sync failed: {exc}") from exc
 
 
 @app.post("/neo4j/ask", response_model=GraphAgentResponse)

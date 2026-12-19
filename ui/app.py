@@ -13,8 +13,10 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
+from dotenv import load_dotenv
 
-API_URL = os.getenv("ASKDB_API_URL", "http://localhost:8000").rstrip("/")
+load_dotenv(override=True)
+API_URL = os.getenv("ASKDB_API_URL", "http://127.0.0.1:8008").rstrip("/")
 
 st.set_page_config(
     page_title="AskDB — Talk-to-Your-Database Analyst",
@@ -358,12 +360,16 @@ def render_add_data_tab() -> None:
 
     with col_neo:
         st.subheader("Neo4j Knowledge Graph Schema")
-        if st.button("Seed / Reset Neo4j Graph", use_container_width=True):
-            with st.spinner("Seeding Neo4j knowledge graph..."):
-                sr = httpx.post(f"{API_URL}/neo4j/seed", timeout=30.0)
+        if st.button("Sync PostgreSQL → Neo4j", type="primary", use_container_width=True):
+            with st.spinner("Syncing all PostgreSQL data (Cricket, Zomato, Flipkart) into Neo4j..."):
+                sr = httpx.post(f"{API_URL}/neo4j/sync", timeout=120.0)
                 if sr.status_code == 200:
                     d = sr.json()
-                    st.success(f"Seeded Neo4j: {d['nodes']} nodes, {d['relationships']} relationships")
+                    st.success(
+                        f"Synced in {d['elapsed_sec']}s: {d['nodes']:,} nodes, {d['relationships']:,} relationships "
+                        f"({d['matches_synced']:,} matches, {d['restaurants_synced']:,} restaurants, {d['products_synced']:,} products)"
+                    )
+                    st.rerun()
                 else:
                     st.error(sr.text)
         try:

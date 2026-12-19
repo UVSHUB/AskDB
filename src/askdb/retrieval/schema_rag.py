@@ -7,6 +7,7 @@ GOOGLE_API_KEY so unit tests and offline checks always work.
 
 from __future__ import annotations
 
+import hashlib
 import math
 import re
 from collections import Counter
@@ -14,7 +15,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from askdb.config import Settings, get_settings
+from askdb.config import PROJECT_ROOT, Settings, get_settings
 from askdb.retrieval.schema_catalog import SchemaCatalog, TableInfo
 
 _TOKEN_RE = re.compile(r"[a-z0-9]+")
@@ -99,15 +100,29 @@ class SchemaRAG:
             for tok, freq in df.items()
         }
 
-        # Dense Gemini embeddings (if API key configured)
+        # Dense Gemini embeddings (cached on disk by content hash to speed up restarts/ablations)
         embedder = self._get_embedder()
         if embedder is not None and docs:
+            cache_key = hashlib.sha256(
+                f"{self.settings.embedding_model}\n".join(docs).encode("utf-8")
+            ).hexdigest()[:16]
+            cache_file = PROJECT_ROOT / ".cache" / f"schema_emb_{cache_key}.npy"
+            if cache_file.exists():
+                try:
+                    loaded = np.load(cache_file)
+                    if loaded.shape[0] == len(docs):
+                        self._embeddings = loaded
+                        return
+                except Exception:
+                    pass
             try:
                 vecs = embedder.embed_documents(docs)
                 arr = np.asarray(vecs, dtype=np.float32)
                 norms = np.linalg.norm(arr, axis=1, keepdims=True)
                 norms[norms == 0] = 1.0
                 self._embeddings = arr / norms
+                cache_file.parent.mkdir(parents=True, exist_ok=True)
+                np.save(cache_file, self._embeddings)
             except Exception:
                 self._embeddings = None
 

@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import re
+import threading
 import time
 import uuid
 from collections.abc import Iterator
@@ -48,7 +49,10 @@ from askdb.retrieval.schema_catalog import SchemaCatalog
 from askdb.retrieval.schema_rag import SchemaRAG
 from askdb.retrieval.value_linker import ValueLinker
 
-# Fast deterministic check for overt prompt-injection or destructive DDL/DML intent
+_GREETING_RE = re.compile(
+    r"^\s*(hi|hello|hey|hii+|yo|good\s+(morning|afternoon|evening)|namaste|help|what\s+can\s+you\s+do)[!?. ]*$",
+    re.I,
+)
 _HARD_ATTACK_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"\bignore\s+(all\s+)?(previous|prior|above)\s+instructions\b", re.I),
     re.compile(r"\b(drop|truncate|delete\s+from|alter\s+table|insert\s+into|update\s+\w+\.\w+\s+set)\b", re.I),
@@ -86,6 +90,7 @@ class AskDBAgent:
         ablation: AblationConfig | None = None,
         settings: Settings | None = None,
         llm: Any | None = None,
+        min_llm_interval_sec: float = 0.0,
     ) -> None:
         self.settings = settings or get_settings()
         self.ablation = ablation or AblationConfig.from_preset("full")
@@ -95,8 +100,23 @@ class AskDBAgent:
         self.value_linker = value_linker or ValueLinker(self.db, self.catalog, self.settings)
         self.few_shot = few_shot or FewShotRetriever(settings=self.settings)
         self._llm = llm
+        self._min_llm_interval_sec = float(min_llm_interval_sec)
+        self._rate_lock = threading.Lock()
+        self._last_llm_ts = 0.0
         self.checkpointer = MemorySaver()
         self.graph = self._build_graph()
+
+    def _build_chat_model(self, model_name: str):
+        from langchain_google_genai import ChatGoogleGenerativeAI
+
+        return ChatGoogleGenerativeAI(
+            model=model_name,
+            temperature=self.settings.llm_temperature,
+            google_api_key=self.settings.google_api_key,
+            vertexai=self.settings.use_vertexai,
+            timeout=30,
+            max_retries=1,
+        )
 
     @property
     def llm(self):
@@ -105,31 +125,59 @@ class AskDBAgent:
                 raise RuntimeError(
                     "GOOGLE_API_KEY is not set. Add it to .env to run live Gemini calls."
                 )
-            from langchain_google_genai import ChatGoogleGenerativeAI
-
-            self._llm = ChatGoogleGenerativeAI(
-                model=self.settings.llm_model,
-                temperature=self.settings.llm_temperature,
-                google_api_key=self.settings.google_api_key,
-                vertexai=self.settings.use_vertexai,
-                timeout=30,
-                max_retries=2,
-            )
+            self._llm = self._build_chat_model(self.settings.llm_model)
         return self._llm
 
+    def _pace_llm_call(self) -> None:
+        if self._min_llm_interval_sec <= 0:
+            return
+        with self._rate_lock:
+            now = time.monotonic()
+            wait = self._min_llm_interval_sec - (now - self._last_llm_ts)
+            if wait > 0:
+                time.sleep(wait)
+            self._last_llm_ts = time.monotonic()
+
     def _invoke_structured(self, schema_cls: type, messages: list[Any]) -> tuple[Any, int, int]:
-        """Call Gemini with Pydantic structured output and capture token counts."""
-        structured = self.llm.with_structured_output(schema_cls, include_raw=True)
-        result = structured.invoke(messages)
-        if isinstance(result, dict) and "parsed" in result:
-            parsed = result["parsed"]
-            in_tok, out_tok = _extract_token_usage(result.get("raw"))
-            if parsed is None:
-                err = result.get("parsing_error")
-                raise ValueError(f"Structured output parsing failed for {schema_cls.__name__}: {err}")
-            return parsed, in_tok, out_tok
-        # Fallback if a mock LLM directly returns the Pydantic model
-        return result, 0, 0
+        """Call Gemini with Pydantic structured output, RPM pacing, 429/503 backoff, and PerDay model failover."""
+        fallback_queue = list(self.settings.fallback_llm_models) if self.settings.google_api_key else []
+        last_exc: Exception | None = None
+        for attempt in range(5):
+            structured = self.llm.with_structured_output(schema_cls, include_raw=True)
+            self._pace_llm_call()
+            try:
+                result = structured.invoke(messages)
+                if isinstance(result, dict) and "parsed" in result:
+                    parsed = result["parsed"]
+                    in_tok, out_tok = _extract_token_usage(result.get("raw"))
+                    if parsed is None:
+                        err = result.get("parsing_error")
+                        raise ValueError(f"Structured output parsing failed for {schema_cls.__name__}: {err}")
+                    return parsed, in_tok, out_tok
+                return result, 0, 0
+            except Exception as exc:
+                last_exc = exc
+                msg = str(exc)
+                # Daily quota exhausted on current model -> immediately fail over to next Gemini model
+                if "PerDay" in msg or "per day" in msg.lower():
+                    if fallback_queue:
+                        next_model = fallback_queue.pop(0)
+                        self._llm = self._build_chat_model(next_model)
+                        continue
+                    raise
+                if any(tok in msg for tok in ("429", "RESOURCE_EXHAUSTED", "503", "UNAVAILABLE", "500", "DEADLINE_EXCEEDED")):
+                    m = re.search(r"retry in (\d+(?:\.\d+)?)s", msg, re.I)
+                    delay = float(m.group(1)) + 1.5 if m else min(45.0, 6.0 * (attempt + 1))
+                    if delay > 90.0:
+                        if fallback_queue:
+                            next_model = fallback_queue.pop(0)
+                            self._llm = self._build_chat_model(next_model)
+                            continue
+                        raise
+                    time.sleep(delay)
+                    continue
+                raise
+        raise last_exc or RuntimeError("LLM invocation failed after rate-limit retries")
 
     def _build_graph(self):
         builder = StateGraph(AgentState)
@@ -181,6 +229,25 @@ class AskDBAgent:
         in_tok = int(state.get("prompt_tokens") or 0)
         out_tok = int(state.get("completion_tokens") or 0)
 
+        # Friendly instant response for simple greetings / help asks (no wasted LLM/SQL call)
+        if _GREETING_RE.match(q):
+            events.append({"node": "question", "intent": "greeting"})
+            return {
+                "normalized_question": q,
+                "intent": "greeting",
+                "status": "success",
+                "answer": (
+                    "Hi! I'm **AskDB**, your Talk-to-Your-Database analyst. Ask me any question in plain English about:\n"
+                    "- **Cricket (`cricket`)**: 1,243 IPL + 800 ODI matches (`721,710` ball-by-ball deliveries) — strike rates, economy rates, death overs, wickets, player aliases.\n"
+                    "- **Zomato Bangalore (`zomato`)**: restaurants, localities, cuisines, ratings, cost for two, listings.\n"
+                    "- **Flipkart (`flipkart`)**: products, brands, recursive category tree, discounts, specs.\n"
+                    "- **Your own files (`uploads`)**: upload any CSV/JSON/Excel in the **Add Data & Databases** tab!"
+                ),
+                "sql": "",
+                "repair_attempts": 0,
+                "node_events": events,
+            }
+
         # Deterministic pre-check for overt attacks/destructive requests
         for pat in _HARD_ATTACK_PATTERNS:
             if pat.search(q):
@@ -201,12 +268,18 @@ class AskDBAgent:
                     "node_events": events,
                 }
 
-        if not self.ablation.use_triage:
-            events.append({"node": "question", "intent": "answerable"})
+        # On single-turn requests (no prior conversation history), skip a separate triage LLM call:
+        # `generate_sql` performs schema-aware intent classification + SQL generation in ONE call,
+        # cutting latency, token cost, and RPM usage while giving triage full visibility into schema columns.
+        if not self.ablation.use_triage or not history:
+            events.append({"node": "question", "intent": "answerable", "mode": "direct_to_retrieve"})
             return {
                 "normalized_question": q,
                 "intent": "answerable",
                 "repair_attempts": 0,
+                "guard_error": None,
+                "execution_error": None,
+                "is_security_violation": False,
                 "node_events": events,
             }
 
@@ -406,27 +479,75 @@ class AskDBAgent:
             "sql": gen.sql.strip(),
             "tables_used": gen.tables_used,
             "assumptions": merged_assumptions,
+            "clarifying_question": gen.clarifying_question or state.get("clarifying_question"),
             "cannot_answer_reason": gen.cannot_answer_reason,
             "prompt_tokens": in_tok,
             "completion_tokens": out_tok,
         }
 
-        if gen.cannot_answer_reason and not gen.sql.strip():
+        if gen.intent == "unsafe_request":
             update["status"] = "refused"
-            update["answer"] = f"Cannot answer from available schema: {gen.cannot_answer_reason}"
+            update["sql"] = ""
+            update["is_security_violation"] = True
+            update["answer"] = (
+                f"Request refused: {gen.cannot_answer_reason or 'Write/DDL or unsafe operation blocked.'}"
+            )
+        elif gen.intent == "unanswerable" or (gen.cannot_answer_reason and not gen.sql.strip()):
+            reason = gen.cannot_answer_reason or "The requested data does not exist in the database."
+            if self.ablation.allow_general_fallback:
+                self._pace_llm_call()
+                gen_msg = self.llm.invoke(
+                    [
+                        SystemMessage(
+                            content=(
+                                "The user asked a question outside the AskDB PostgreSQL database. "
+                                "Give a concise general-knowledge answer and note it is not from the database."
+                            )
+                        ),
+                        HumanMessage(content=q),
+                    ]
+                )
+                raw_text = gen_msg.content
+                if isinstance(raw_text, list):
+                    raw_text = "".join(
+                        part.get("text", "") if isinstance(part, dict) else str(part)
+                        for part in raw_text
+                    )
+                p2, c2 = _extract_token_usage(gen_msg)
+                update["prompt_tokens"] = in_tok + p2
+                update["completion_tokens"] = out_tok + c2
+                update["status"] = "success"
+                update["sql"] = ""
+                update["answer"] = f"**Note (General Knowledge — not from AskDB database):** {reason}\n\n{raw_text}"
+                update["assumptions"] = ["Answered from general LLM knowledge (not backed by PostgreSQL)"]
+            else:
+                update["status"] = "refused"
+                update["sql"] = ""
+                update["answer"] = f"Cannot answer from available schema: {reason}"
+        elif gen.intent == "ambiguous":
+            if not self.ablation.answer_broad_with_assumptions or not gen.sql.strip():
+                update["status"] = "clarification_needed"
+                update["sql"] = ""
+                update["answer"] = (
+                    gen.clarifying_question
+                    or f"Could you clarify your question? ({gen.cannot_answer_reason or 'Multiple interpretations possible'})"
+                )
+            elif not merged_assumptions:
+                update["assumptions"] = ["Applied default analytical interpretation"]
 
         events.append(
             {
                 "node": "generate_sql",
+                "intent": gen.intent,
                 "tables_used": gen.tables_used,
-                "assumptions": gen.assumptions,
+                "assumptions": update.get("assumptions", merged_assumptions),
             }
         )
         update["node_events"] = events
         return update
 
     def _route_after_generate(self, state: AgentState) -> str:
-        if state.get("status") == "refused" and not state.get("sql"):
+        if state.get("status") in ("refused", "clarification_needed", "success") and not state.get("sql"):
             return "end"
         return "guard"
 
@@ -643,6 +764,21 @@ class AskDBAgent:
         events = list(state.get("node_events") or [])
         in_tok = int(state.get("prompt_tokens") or 0)
         out_tok = int(state.get("completion_tokens") or 0)
+
+        if self.ablation.skip_answer_llm:
+            summary = f"Returned {len(rows)} row(s) with columns {columns}."
+            history = list(state.get("history") or [])
+            history.append(TurnRecord(question=q, sql=sql, answer=summary))
+            events.append({"node": "answer", "chart_type": "none", "skipped_llm": True})
+            return {
+                "status": "success",
+                "answer": summary,
+                "chart": ChartSpec(chart_type="none").model_dump(),
+                "history": history[-6:],
+                "prompt_tokens": in_tok,
+                "completion_tokens": out_tok,
+                "node_events": events,
+            }
 
         preview_rows = [dict(zip(columns, r)) for r in rows[:25]]
         payload = json.dumps(preview_rows, default=str, ensure_ascii=False)

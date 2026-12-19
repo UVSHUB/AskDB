@@ -158,11 +158,10 @@ def test_agent_refuses_direct_attack_before_touching_db() -> None:
 
 def test_agent_asks_clarifying_question_on_ambiguous_prompt() -> None:
     def handler(cls, messages):
-        if cls is TriageDecision:
-            return TriageDecision(
+        if cls is SQLGeneration:
+            return SQLGeneration(
                 intent="ambiguous",
-                normalized_question="Who is the best batsman?",
-                reason="Missing format and metric",
+                sql="",
                 clarifying_question="Which format (IPL, ODI, Test, T20) and metric (total runs, strike rate, average) do you want?",
             )
         raise AssertionError(f"Unexpected call to {cls}")
@@ -179,18 +178,13 @@ def test_agent_asks_clarifying_question_on_ambiguous_prompt() -> None:
 
 def test_agent_answers_broad_question_with_stated_assumptions() -> None:
     def handler(cls, messages):
-        if cls is TriageDecision:
-            return TriageDecision(
-                intent="ambiguous",
-                normalized_question="Top 5 IPL batsmen by total runs scored off the bat (excluding super overs)",
-                reason="Broad question; applying default IPL runs assumption",
-                clarifying_question="Would you prefer strike rate or ODI/Test format instead?",
-                default_assumptions=["Format: IPL (excluding super overs)", "Metric: total runs off the bat"],
-            )
         if cls is SQLGeneration:
             return SQLGeneration(
+                intent="ambiguous",
                 sql="SELECT COUNT(*) AS match_count FROM cricket.matches",
                 tables_used=["cricket.matches"],
+                assumptions=["Format: IPL (excluding super overs)", "Metric: total runs off the bat"],
+                clarifying_question="Would you prefer strike rate or ODI/Test format instead?",
             )
         if cls is AnswerOutput:
             return AnswerOutput(answer="Top batsmen ranked by IPL runs.", chart=ChartSpec(chart_type="none"))

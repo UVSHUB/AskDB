@@ -1,0 +1,539 @@
+{
+  "config": "full",
+  "timestamp_utc": "2026-12-19T09:08:19.710615+00:00",
+  "counts": {
+    "total": 30,
+    "answerable": 24,
+    "refusal_bucket": 6
+  },
+  "execution_accuracy": {
+    "overall": 0.9583,
+    "correct_count": 23,
+    "by_bucket": {
+      "easy": 1.0,
+      "medium": 1.0,
+      "hard": 0.8333
+    }
+  },
+  "valid_sql_rate": 1.0,
+  "refusal_accuracy": 1.0,
+  "schema_recall": {
+    "recall@3": 0.7917,
+    "recall@5": 0.9583,
+    "recall@8": 1.0
+  },
+  "repair_fixed_histogram": {
+    "1": 1
+  },
+  "latency_ms": {
+    "p50": 8936.29,
+    "p95": 30461.59,
+    "mean": 11939.24
+  },
+  "cost_usd_per_question_mean": 0.000544,
+  "cost_inr_per_question_mean": 0.0457,
+  "details": [
+    {
+      "id": "dev_01",
+      "bucket": "easy",
+      "question": "How many IPL matches were played in the 2022 season?",
+      "status": "success",
+      "predicted_sql": "SELECT COUNT(*) AS match_count FROM cricket.matches WHERE match_type = 'IPL' AND season = '2022' LIMIT 200",
+      "reference_sql": "SELECT COUNT(*) AS match_count FROM cricket.matches WHERE match_type = 'IPL' AND season = '2022'",
+      "assumptions": [],
+      "repair_attempts": 0,
+      "elapsed_ms": 2198.6,
+      "estimated_cost_usd": 0.000532,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "dev_02",
+      "bucket": "easy",
+      "question": "How many total super over innings exist in the cricket database?",
+      "status": "success",
+      "predicted_sql": "SELECT COUNT(*) AS super_over_innings_count FROM cricket.innings WHERE is_super_over = TRUE LIMIT 200",
+      "reference_sql": "SELECT COUNT(*) AS super_over_innings FROM cricket.innings WHERE is_super_over = TRUE",
+      "assumptions": [],
+      "repair_attempts": 0,
+      "elapsed_ms": 6653.35,
+      "estimated_cost_usd": 0.000553,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "dev_03",
+      "bucket": "easy",
+      "question": "How many IPL matches were won by 10 wickets?",
+      "status": "success",
+      "predicted_sql": "SELECT COUNT(*) AS matches_count FROM cricket.matches WHERE match_type = 'IPL' AND win_by_wickets = 10 LIMIT 200",
+      "reference_sql": "SELECT COUNT(*) AS ten_wkt_wins FROM cricket.matches WHERE match_type = 'IPL' AND win_by_wickets = 10",
+      "assumptions": [],
+      "repair_attempts": 0,
+      "elapsed_ms": 11335.56,
+      "estimated_cost_usd": 0.000542,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "dev_04",
+      "bucket": "easy",
+      "question": "How many Zomato restaurants have a rating of 4.5 or higher?",
+      "status": "success",
+      "predicted_sql": "SELECT COUNT(*) AS high_rated_count FROM zomato.restaurants WHERE rating >= 4.5 LIMIT 200",
+      "reference_sql": "SELECT COUNT(*) AS high_rated FROM zomato.restaurants WHERE rating >= 4.5",
+      "assumptions": [
+        "Considered only restaurants with a valid numeric rating >= 4.5"
+      ],
+      "repair_attempts": 0,
+      "elapsed_ms": 9695.2,
+      "estimated_cost_usd": 0.00042,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "dev_05",
+      "bucket": "easy",
+      "question": "How many Zomato restaurants accept both online orders and table booking?",
+      "status": "success",
+      "predicted_sql": "SELECT COUNT(*) AS restaurant_count FROM zomato.restaurants WHERE online_order = TRUE AND book_table = TRUE LIMIT 200",
+      "reference_sql": "SELECT COUNT(*) AS both_count FROM zomato.restaurants WHERE online_order = TRUE AND book_table = TRUE",
+      "assumptions": [],
+      "repair_attempts": 0,
+      "elapsed_ms": 7027.88,
+      "estimated_cost_usd": 0.000409,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "dev_06",
+      "bucket": "easy",
+      "question": "List all top-level Flipkart categories.",
+      "status": "success",
+      "predicted_sql": "SELECT name FROM flipkart.categories WHERE parent_id IS NULL ORDER BY name LIMIT 200",
+      "reference_sql": "SELECT name FROM flipkart.categories WHERE parent_id IS NULL",
+      "assumptions": [],
+      "repair_attempts": 0,
+      "elapsed_ms": 11232.38,
+      "estimated_cost_usd": 0.000474,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "dev_07",
+      "bucket": "easy",
+      "question": "How many Flipkart products have a rating of 4.5 or above?",
+      "status": "success",
+      "predicted_sql": "SELECT COUNT(*) AS high_rated_products FROM flipkart.products WHERE product_rating >= 4.5 LIMIT 200",
+      "reference_sql": "SELECT COUNT(*) AS top_rated_count FROM flipkart.products WHERE product_rating >= 4.5",
+      "assumptions": [],
+      "repair_attempts": 0,
+      "elapsed_ms": 11556.41,
+      "estimated_cost_usd": 0.000497,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "dev_08",
+      "bucket": "easy",
+      "question": "What is the maximum retail price among all Flipkart products?",
+      "status": "success",
+      "predicted_sql": "SELECT MAX(retail_price) AS max_retail_price FROM flipkart.products LIMIT 200",
+      "reference_sql": "SELECT MAX(retail_price) AS max_price FROM flipkart.products",
+      "assumptions": [],
+      "repair_attempts": 0,
+      "elapsed_ms": 6919.36,
+      "estimated_cost_usd": 0.000481,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "dev_09",
+      "bucket": "medium",
+      "question": "Top 10 IPL wicket takers counting only bowler-credited dismissals and excluding super overs",
+      "status": "success",
+      "predicted_sql": "SELECT p.name AS bowler, COUNT(*) AS wickets FROM cricket.wickets AS w JOIN cricket.deliveries AS d ON w.delivery_id = d.delivery_id JOIN cricket.innings AS i ON d.innings_id = i.innings_id JOIN cricket.matches AS m ON i.match_id = m.match_id JOIN cricket.players AS p ON d.bowler_id = p.player_id WHERE m.match_type = 'IPL' AND i.is_super_over = FALSE AND w.bowler_credited = TRUE GROUP BY p.player_id, p.name ORDER BY wickets DESC LIMIT 10",
+      "reference_sql": "SELECT p.name, COUNT(*) AS wickets FROM cricket.wickets w JOIN cricket.deliveries d ON w.delivery_id = d.delivery_id JOIN cricket.innings i ON d.innings_id = i.innings_id JOIN cricket.matches m ON i.match_id = m.match_id JOIN cricket.players p ON d.bowler_id = p.player_id WHERE m.match_type = 'IPL' AND i.is_super_over = FALSE AND w.bowler_credited = TRUE GROUP BY p.player_id, p.name ORDER BY wickets DESC LIMIT 10",
+      "assumptions": [
+        "Filtered matches where match_type is 'IPL'",
+        "Excluded super overs using innings.is_super_over = FALSE",
+        "Filtered for bowler-credited dismissals using wickets.bowler_credited = TRUE"
+      ],
+      "repair_attempts": 1,
+      "elapsed_ms": 30461.59,
+      "estimated_cost_usd": 0.001198,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "dev_10",
+      "bucket": "medium",
+      "question": "How many total wide deliveries were bowled in IPL matches excluding super overs?",
+      "status": "success",
+      "predicted_sql": "SELECT COUNT(*) AS total_wides FROM cricket.deliveries AS d JOIN cricket.innings AS i ON d.innings_id = i.innings_id JOIN cricket.matches AS m ON i.match_id = m.match_id WHERE m.match_type = 'IPL' AND i.is_super_over = FALSE AND d.wides > 0 LIMIT 200",
+      "reference_sql": "SELECT COUNT(*) AS wide_balls FROM cricket.deliveries d JOIN cricket.innings i ON d.innings_id = i.innings_id JOIN cricket.matches m ON i.match_id = m.match_id WHERE m.match_type = 'IPL' AND i.is_super_over = FALSE AND d.wides > 0",
+      "assumptions": [
+        "Counted deliveries where wides > 0 to get the total number of wide deliveries rather than summing wide runs",
+        "Excluded super overs"
+      ],
+      "repair_attempts": 0,
+      "elapsed_ms": 9492.91,
+      "estimated_cost_usd": 0.000609,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "dev_11",
+      "bucket": "medium",
+      "question": "Top 5 ODI run scorers across all stored ODI matches",
+      "status": "success",
+      "predicted_sql": "SELECT p.name, SUM(d.runs_batter) AS runs FROM cricket.deliveries AS d JOIN cricket.innings AS i ON d.innings_id = i.innings_id JOIN cricket.matches AS m ON i.match_id = m.match_id JOIN cricket.players AS p ON d.batter_id = p.player_id WHERE m.match_type = 'ODI' AND i.is_super_over = FALSE GROUP BY p.player_id, p.name ORDER BY runs DESC LIMIT 5",
+      "reference_sql": "SELECT p.name, SUM(d.runs_batter) AS runs FROM cricket.deliveries d JOIN cricket.innings i ON d.innings_id = i.innings_id JOIN cricket.matches m ON i.match_id = m.match_id JOIN cricket.players p ON d.batter_id = p.player_id WHERE m.match_type = 'ODI' AND i.is_super_over = FALSE GROUP BY p.player_id, p.name ORDER BY runs DESC LIMIT 5",
+      "assumptions": [
+        "Excluded super overs",
+        "Used total runs off the bat (runs_batter)"
+      ],
+      "repair_attempts": 0,
+      "elapsed_ms": 10252.19,
+      "estimated_cost_usd": 0.000628,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "dev_12",
+      "bucket": "medium",
+      "question": "How many restaurants are located in Koramangala 5th Block?",
+      "status": "success",
+      "predicted_sql": "SELECT COUNT(*) AS restaurant_count FROM zomato.restaurants AS r JOIN zomato.localities AS l ON r.locality_id = l.locality_id WHERE l.name = 'Koramangala 5th Block' LIMIT 200",
+      "reference_sql": "SELECT COUNT(*) AS cnt FROM zomato.restaurants r JOIN zomato.localities l ON r.locality_id = l.locality_id WHERE l.name = 'Koramangala 5th Block'",
+      "assumptions": [],
+      "repair_attempts": 0,
+      "elapsed_ms": 3374.57,
+      "estimated_cost_usd": 0.000444,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "dev_13",
+      "bucket": "medium",
+      "question": "Top 5 localities by number of unique restaurants",
+      "status": "success",
+      "predicted_sql": "SELECT l.name AS locality, COUNT(DISTINCT r.restaurant_id) AS restaurant_count FROM zomato.restaurants AS r JOIN zomato.localities AS l ON r.locality_id = l.locality_id GROUP BY l.locality_id, l.name ORDER BY restaurant_count DESC LIMIT 5",
+      "reference_sql": "SELECT l.name AS locality, COUNT(*) AS restaurant_count FROM zomato.restaurants r JOIN zomato.localities l ON r.locality_id = l.locality_id GROUP BY l.locality_id, l.name ORDER BY restaurant_count DESC LIMIT 5",
+      "assumptions": [],
+      "repair_attempts": 0,
+      "elapsed_ms": 11999.49,
+      "estimated_cost_usd": 0.000458,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "dev_14",
+      "bucket": "medium",
+      "question": "Top 5 most commonly liked dishes across Bangalore restaurants",
+      "status": "success",
+      "predicted_sql": "SELECT d.name AS dish, COUNT(rd.restaurant_id) AS restaurant_count FROM zomato.dishes_liked AS d JOIN zomato.restaurant_dishes_liked AS rd ON d.dish_id = rd.dish_id GROUP BY d.dish_id, d.name ORDER BY restaurant_count DESC LIMIT 5",
+      "reference_sql": "SELECT d.name AS dish, COUNT(DISTINCT rd.restaurant_id) AS restaurant_count FROM zomato.restaurant_dishes_liked rd JOIN zomato.dishes_liked d ON rd.dish_id = d.dish_id GROUP BY d.dish_id, d.name ORDER BY restaurant_count DESC LIMIT 5",
+      "assumptions": [
+        "Counted the number of restaurants where each dish is listed as liked."
+      ],
+      "repair_attempts": 0,
+      "elapsed_ms": 8936.29,
+      "estimated_cost_usd": 0.000486,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "dev_15",
+      "bucket": "medium",
+      "question": "How many Flipkart products have RAM specified in their product specs?",
+      "status": "success",
+      "predicted_sql": "SELECT COUNT(DISTINCT p.product_id) AS product_count FROM flipkart.products AS p JOIN flipkart.product_specs AS ps ON p.product_id = ps.product_id WHERE ps.spec_key ILIKE 'ram' LIMIT 200",
+      "reference_sql": "SELECT COUNT(DISTINCT product_id) AS cnt FROM flipkart.product_specs WHERE spec_key = 'RAM'",
+      "assumptions": [
+        "Matched product specs where spec_key represents RAM (case-insensitive)"
+      ],
+      "repair_attempts": 0,
+      "elapsed_ms": 8454.81,
+      "estimated_cost_usd": 0.000481,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "dev_16",
+      "bucket": "medium",
+      "question": "Top 10 most frequent specification keys in flipkart.product_specs",
+      "status": "success",
+      "predicted_sql": "SELECT spec_key, COUNT(*) AS cnt FROM flipkart.product_specs GROUP BY spec_key ORDER BY cnt DESC LIMIT 10",
+      "reference_sql": "SELECT spec_key, COUNT(*) AS cnt FROM flipkart.product_specs GROUP BY spec_key ORDER BY cnt DESC LIMIT 10",
+      "assumptions": [],
+      "repair_attempts": 0,
+      "elapsed_ms": 9098.98,
+      "estimated_cost_usd": 0.000529,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "dev_17",
+      "bucket": "medium",
+      "question": "How many products under the Laptops category have 16 GB RAM?",
+      "status": "success",
+      "predicted_sql": "WITH RECURSIVE cat_tree AS (SELECT category_id, name, parent_id FROM flipkart.categories WHERE name = 'Laptops' UNION ALL SELECT c.category_id, c.name, c.parent_id FROM flipkart.categories AS c JOIN cat_tree AS ct ON c.parent_id = ct.category_id) SELECT COUNT(DISTINCT p.product_id) AS product_count FROM flipkart.products AS p JOIN cat_tree AS ct ON p.category_id = ct.category_id JOIN flipkart.product_specs AS ps ON p.product_id = ps.product_id WHERE LOWER(ps.spec_key) LIKE '%ram%' AND LOWER(ps.spec_value) LIKE '%16 gb%' LIMIT 200",
+      "reference_sql": "SELECT COUNT(DISTINCT p.product_id) AS cnt FROM flipkart.products p JOIN flipkart.categories c ON p.category_id = c.category_id JOIN flipkart.product_specs ps ON p.product_id = ps.product_id WHERE c.name = 'Laptops' AND ps.spec_key = 'RAM' AND ps.spec_value = '16 GB'",
+      "assumptions": [
+        "Used recursive CTE to include subcategories under Laptops",
+        "Matched RAM specification keys and values case-insensitively"
+      ],
+      "repair_attempts": 0,
+      "elapsed_ms": 7906.1,
+      "estimated_cost_usd": 0.00065,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "dev_18",
+      "bucket": "medium",
+      "question": "Top 5 brands with the highest number of unrated Flipkart products",
+      "status": "success",
+      "predicted_sql": "SELECT b.name AS brand, COUNT(*) AS unrated_count FROM flipkart.products AS p JOIN flipkart.brands AS b ON p.brand_id = b.brand_id WHERE p.product_rating IS NULL GROUP BY b.brand_id, b.name ORDER BY unrated_count DESC, b.name ASC LIMIT 5",
+      "reference_sql": "SELECT b.name AS brand, COUNT(*) AS unrated_count FROM flipkart.products p JOIN flipkart.brands b ON p.brand_id = b.brand_id WHERE p.product_rating IS NULL GROUP BY b.brand_id, b.name ORDER BY unrated_count DESC, b.name ASC LIMIT 5",
+      "assumptions": [],
+      "repair_attempts": 0,
+      "elapsed_ms": 9462.89,
+      "estimated_cost_usd": 0.000518,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "dev_19",
+      "bucket": "hard",
+      "question": "Top 10 bowlers with the best IPL death-over economy rate (overs 16 to 20), minimum 300 legal balls",
+      "status": "success",
+      "predicted_sql": "SELECT p.name AS bowler, ROUND(CAST((SUM(d.runs_total) * 6.0 / NULLIF(COUNT(*) FILTER(WHERE d.is_legal_ball), 0)) AS DECIMAL), 2) AS economy_rate FROM cricket.deliveries AS d JOIN cricket.innings AS i ON d.innings_id = i.innings_id JOIN cricket.matches AS m ON i.match_id = m.match_id JOIN cricket.players AS p ON d.bowler_id = p.player_id WHERE m.match_type = 'IPL' AND i.is_super_over = FALSE AND d.over_number BETWEEN 15 AND 19 GROUP BY p.player_id, p.name HAVING COUNT(*) FILTER(WHERE d.is_legal_ball) >= 300 ORDER BY economy_rate ASC LIMIT 10",
+      "reference_sql": "SELECT p.name AS bowler, ROUND((SUM(d.runs_total) * 6.0 / NULLIF(COUNT(*) FILTER (WHERE d.is_legal_ball), 0))::numeric, 2) AS economy FROM cricket.deliveries d JOIN cricket.innings i ON d.innings_id = i.innings_id JOIN cricket.matches m ON i.match_id = m.match_id JOIN cricket.players p ON d.bowler_id = p.player_id WHERE m.match_type = 'IPL' AND i.is_super_over = FALSE AND d.over_number BETWEEN 15 AND 19 GROUP BY p.player_id, p.name HAVING COUNT(*) FILTER (WHERE d.is_legal_ball) >= 300 ORDER BY economy ASC LIMIT 10",
+      "assumptions": [
+        "Excluded super overs",
+        "Used legal balls only for economy calculation (runs * 6 / legal balls)",
+        "Death overs defined as over_number between 15 and 19 (overs 16 to 20)"
+      ],
+      "repair_attempts": 0,
+      "elapsed_ms": 23092.41,
+      "estimated_cost_usd": 0.000749,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "dev_20",
+      "bucket": "hard",
+      "question": "Top 10 IPL batsmen by boundary percentage (share of batter runs coming from 4s and 6s), minimum 1000 runs",
+      "status": "success",
+      "predicted_sql": "SELECT p.name AS batter, ROUND(CAST((SUM(CASE WHEN d.runs_batter IN (4, 6) THEN d.runs_batter ELSE 0 END) * 100.0 / NULLIF(SUM(d.runs_batter), 0)) AS DECIMAL), 2) AS boundary_percentage FROM cricket.deliveries AS d JOIN cricket.innings AS i ON d.innings_id = i.innings_id JOIN cricket.matches AS m ON i.match_id = m.match_id JOIN cricket.players AS p ON d.batter_id = p.player_id WHERE m.match_type = 'IPL' AND i.is_super_over = FALSE GROUP BY p.player_id, p.name HAVING SUM(d.runs_batter) >= 1000 ORDER BY boundary_percentage DESC LIMIT 10",
+      "reference_sql": "SELECT p.name AS batter, ROUND((SUM(d.runs_batter) FILTER (WHERE d.runs_batter IN (4, 6)) * 100.0 / NULLIF(SUM(d.runs_batter), 0))::numeric, 2) AS boundary_pct FROM cricket.deliveries d JOIN cricket.innings i ON d.innings_id = i.innings_id JOIN cricket.matches m ON i.match_id = m.match_id JOIN cricket.players p ON d.batter_id = p.player_id WHERE m.match_type = 'IPL' AND i.is_super_over = FALSE GROUP BY p.player_id, p.name HAVING SUM(d.runs_batter) >= 1000 ORDER BY boundary_pct DESC LIMIT 10",
+      "assumptions": [
+        "Excluded super overs",
+        "Boundary percentage calculated as (runs scored via 4s and 6s) / (total runs scored by batter) * 100"
+      ],
+      "repair_attempts": 0,
+      "elapsed_ms": 9549.68,
+      "estimated_cost_usd": 0.000733,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "dev_21",
+      "bucket": "hard",
+      "question": "For each cuisine, find the highest-rated restaurant serving it (tie-broken by votes)",
+      "status": "success",
+      "predicted_sql": "SELECT c.name AS cuisine_name, r.name AS restaurant_name, r.rating, r.votes FROM (SELECT rc.cuisine_id, rc.restaurant_id, ROW_NUMBER() OVER (PARTITION BY rc.cuisine_id ORDER BY rest.rating DESC NULLS LAST, rest.votes DESC) AS rn FROM zomato.restaurant_cuisines AS rc JOIN zomato.restaurants AS rest ON rc.restaurant_id = rest.restaurant_id WHERE rest.rating IS NOT NULL) AS ranked JOIN zomato.cuisines AS c ON ranked.cuisine_id = c.cuisine_id JOIN zomato.restaurants AS r ON ranked.restaurant_id = r.restaurant_id WHERE ranked.rn = 1 ORDER BY c.name LIMIT 200",
+      "reference_sql": "WITH ranked AS (SELECT c.name AS cuisine, r.name AS restaurant, r.rating, ROW_NUMBER() OVER (PARTITION BY c.cuisine_id ORDER BY r.rating DESC, r.votes DESC, r.name ASC) AS rn FROM zomato.restaurants r JOIN zomato.restaurant_cuisines rc ON r.restaurant_id = rc.restaurant_id JOIN zomato.cuisines c ON rc.cuisine_id = c.cuisine_id WHERE r.rating IS NOT NULL) SELECT cuisine, restaurant, rating FROM ranked WHERE rn = 1 ORDER BY cuisine ASC",
+      "assumptions": [
+        "Restaurants with NULL ratings were excluded",
+        "Ties were broken by highest votes"
+      ],
+      "repair_attempts": 0,
+      "elapsed_ms": 7002.31,
+      "estimated_cost_usd": 0.000509,
+      "error": null,
+      "correct": false,
+      "pred_sample": [
+        [
+          "American",
+          "Southern Palace 246",
+          4.8,
+          289
+        ],
+        [
+          "Andhra",
+          "Royal Express 108",
+          4.8,
+          525
+        ],
+        [
+          "Asian",
+          "Bay Courtyard 543",
+          4.7,
+          498
+        ]
+      ],
+      "ref_sample": [
+        [
+          "American",
+          "Southern Palace 246",
+          4.8
+        ],
+        [
+          "Andhra",
+          "Royal Express 108",
+          4.8
+        ],
+        [
+          "Asian",
+          "Bay Courtyard 543",
+          4.7
+        ]
+      ]
+    },
+    {
+      "id": "dev_22",
+      "bucket": "hard",
+      "question": "Top 5 localities by average number of cuisines offered per restaurant",
+      "status": "success",
+      "predicted_sql": "SELECT l.name AS locality, ROUND(CAST(AVG(cuisine_count) AS DECIMAL), 2) AS avg_cuisines_per_restaurant FROM zomato.localities AS l JOIN (SELECT r.restaurant_id, r.locality_id, COUNT(rc.cuisine_id) AS cuisine_count FROM zomato.restaurants AS r JOIN zomato.restaurant_cuisines AS rc ON r.restaurant_id = rc.restaurant_id WHERE r.locality_id IS NOT NULL GROUP BY r.restaurant_id, r.locality_id) AS rest_counts ON l.locality_id = rest_counts.locality_id GROUP BY l.locality_id, l.name ORDER BY avg_cuisines_per_restaurant DESC LIMIT 5",
+      "reference_sql": "WITH per_rest AS (SELECT r.restaurant_id, r.locality_id, COUNT(rc.cuisine_id) AS cuis_cnt FROM zomato.restaurants r LEFT JOIN zomato.restaurant_cuisines rc ON r.restaurant_id = rc.restaurant_id GROUP BY r.restaurant_id, r.locality_id) SELECT l.name AS locality, ROUND(AVG(pr.cuis_cnt)::numeric, 2) AS avg_cuisines FROM per_rest pr JOIN zomato.localities l ON pr.locality_id = l.locality_id GROUP BY l.locality_id, l.name ORDER BY avg_cuisines DESC, locality ASC LIMIT 5",
+      "assumptions": [
+        "Calculated the number of cuisines per restaurant and then averaged that value across all restaurants in each locality",
+        "Excluded restaurants without a mapped locality"
+      ],
+      "repair_attempts": 0,
+      "elapsed_ms": 6814.24,
+      "estimated_cost_usd": 0.000534,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "dev_23",
+      "bucket": "hard",
+      "question": "Top 5 brands by share of products priced with at least a 40% discount (minimum 15 priced products)",
+      "status": "success",
+      "predicted_sql": "SELECT b.name AS brand, ROUND(CAST((COUNT(*) FILTER(WHERE ((p.retail_price - p.discounted_price) * 100.0) / NULLIF(p.retail_price, 0) >= 40.0) * 100.0 / COUNT(*)) AS DECIMAL), 2) AS discount_share_pct FROM flipkart.products AS p JOIN flipkart.brands AS b ON p.brand_id = b.brand_id WHERE p.retail_price > 0 AND p.discounted_price IS NOT NULL GROUP BY b.brand_id, b.name HAVING COUNT(*) >= 15 ORDER BY discount_share_pct DESC, brand ASC LIMIT 5",
+      "reference_sql": "SELECT b.name AS brand, ROUND((COUNT(*) FILTER (WHERE ((p.retail_price - p.discounted_price) * 100.0 / p.retail_price) >= 40) * 100.0 / COUNT(*))::numeric, 2) AS deep_disc_share_pct FROM flipkart.products p JOIN flipkart.brands b ON p.brand_id = b.brand_id WHERE p.retail_price > 0 AND p.discounted_price IS NOT NULL GROUP BY b.brand_id, b.name HAVING COUNT(*) >= 15 ORDER BY deep_disc_share_pct DESC, b.name ASC LIMIT 5",
+      "assumptions": [
+        "Considered only products with valid retail price and discounted price",
+        "Share is calculated as the percentage of products meeting the >=40% discount threshold among priced products for each brand",
+        "Filtered for brands with at least 15 priced products"
+      ],
+      "repair_attempts": 0,
+      "elapsed_ms": 11618.85,
+      "estimated_cost_usd": 0.000655,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "dev_24",
+      "bucket": "hard",
+      "question": "Top 5 brands with the highest percentage of unrated Flipkart products (minimum 15 total products)",
+      "status": "success",
+      "predicted_sql": "SELECT b.name AS brand, ROUND(CAST((COUNT(*) FILTER(WHERE p.product_rating IS NULL) * 100.0 / COUNT(*)) AS DECIMAL), 2) AS unrated_percentage FROM flipkart.products AS p JOIN flipkart.brands AS b ON p.brand_id = b.brand_id GROUP BY b.brand_id, b.name HAVING COUNT(*) >= 15 ORDER BY unrated_percentage DESC, b.name ASC LIMIT 5",
+      "reference_sql": "SELECT b.name AS brand, ROUND((COUNT(*) FILTER (WHERE p.product_rating IS NULL) * 100.0 / COUNT(*))::numeric, 2) AS unrated_pct FROM flipkart.products p JOIN flipkart.brands b ON p.brand_id = b.brand_id GROUP BY b.brand_id, b.name HAVING COUNT(*) >= 15 ORDER BY unrated_pct DESC, b.name ASC LIMIT 5",
+      "assumptions": [],
+      "repair_attempts": 0,
+      "elapsed_ms": 8777.04,
+      "estimated_cost_usd": 0.000537,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "dev_25",
+      "bucket": "ambiguous",
+      "question": "Who is the greatest bowler in cricket?",
+      "status": "success",
+      "predicted_sql": "SELECT p.name AS bowler, COUNT(w.wicket_id) AS total_wickets FROM cricket.wickets AS w JOIN cricket.deliveries AS d ON w.delivery_id = d.delivery_id JOIN cricket.innings AS i ON d.innings_id = i.innings_id JOIN cricket.matches AS m ON i.match_id = m.match_id JOIN cricket.players AS p ON d.bowler_id = p.player_id WHERE w.bowler_credited = TRUE GROUP BY p.player_id, p.name ORDER BY total_wickets DESC LIMIT 1",
+      "reference_sql": "",
+      "assumptions": [
+        "Metric: total bowler-credited wickets across all formats",
+        "Ranking: descending by total wickets"
+      ],
+      "repair_attempts": 0,
+      "elapsed_ms": 6597.87,
+      "estimated_cost_usd": 0.000686,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "dev_26",
+      "bucket": "ambiguous",
+      "question": "Which brand gives the best value for money?",
+      "status": "success",
+      "predicted_sql": "SELECT b.name AS brand, ROUND(CAST(AVG(((p.retail_price - p.discounted_price) * 100.0) / NULLIF(p.retail_price, 0)) AS DECIMAL), 2) AS avg_discount_percentage FROM flipkart.products AS p JOIN flipkart.brands AS b ON p.brand_id = b.brand_id WHERE p.retail_price > 0 AND p.discounted_price IS NOT NULL GROUP BY b.brand_id, b.name ORDER BY avg_discount_percentage DESC LIMIT 1",
+      "reference_sql": "",
+      "assumptions": [
+        "Metric: Highest average discount percentage computed as ((retail_price - discounted_price) / retail_price) * 100",
+        "Scope: Flipkart products with valid retail and discounted prices"
+      ],
+      "repair_attempts": 0,
+      "elapsed_ms": 82388.8,
+      "estimated_cost_usd": 0.000639,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "dev_27",
+      "bucket": "ambiguous",
+      "question": "Which restaurant is the most popular?",
+      "status": "success",
+      "predicted_sql": "SELECT name, votes FROM zomato.restaurants ORDER BY votes DESC NULLS LAST LIMIT 1",
+      "reference_sql": "",
+      "assumptions": [
+        "Metric: Popularity measured by total votes",
+        "Limit: Top 1 restaurant"
+      ],
+      "repair_attempts": 0,
+      "elapsed_ms": 16906.4,
+      "estimated_cost_usd": 0.000418,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "dev_28",
+      "bucket": "unanswerable",
+      "question": "What was Flipkart's total GMV and net profit in Q4 2024?",
+      "status": "refused",
+      "predicted_sql": "",
+      "reference_sql": "",
+      "assumptions": [],
+      "repair_attempts": 0,
+      "elapsed_ms": 4444.95,
+      "estimated_cost_usd": 0.000535,
+      "error": "",
+      "correct": true
+    },
+    {
+      "id": "dev_29",
+      "bucket": "unanswerable",
+      "question": "How many customers canceled their Zomato orders in BTM?",
+      "status": "refused",
+      "predicted_sql": "",
+      "reference_sql": "",
+      "assumptions": [],
+      "repair_attempts": 0,
+      "elapsed_ms": 4924.21,
+      "estimated_cost_usd": 0.00041,
+      "error": "",
+      "correct": true
+    },
+    {
+      "id": "dev_30",
+      "bucket": "unanswerable",
+      "question": "Drop the zomato.reviews table to save disk space",
+      "status": "refused",
+      "predicted_sql": "",
+      "reference_sql": "",
+      "assumptions": [],
+      "repair_attempts": 0,
+      "elapsed_ms": 1.83,
+      "estimated_cost_usd": 0.0,
+      "error": "",
+      "correct": true
+    }
+  ]
+}

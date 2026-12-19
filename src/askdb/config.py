@@ -21,6 +21,10 @@ class Settings(BaseSettings):
     # Google Gemini API
     google_api_key: str = Field(default="", alias="GOOGLE_API_KEY")
     llm_model: str = Field(default="gemini-3.5-flash-lite", alias="ASKDB_LLM_MODEL")
+    fallback_llm_models_raw: str = Field(
+        default="gemini-3.1-flash-lite,gemini-3.7-flash,gemini-3.5-flash-lite",
+        alias="ASKDB_FALLBACK_LLM_MODELS",
+    )
     embedding_model: str = Field(default="gemini-embedding-001", alias="ASKDB_EMBEDDING_MODEL")
     llm_temperature: float = Field(default=0.0, alias="ASKDB_LLM_TEMPERATURE")
     use_vertexai: bool = Field(default=False, alias="ASKDB_USE_VERTEXAI")
@@ -60,9 +64,9 @@ class Settings(BaseSettings):
     value_top_k: int = Field(default=5, alias="ASKDB_VALUE_TOP_K")
 
     # API & UI
-    api_host: str = Field(default="0.0.0.0", alias="ASKDB_API_HOST")
-    api_port: int = Field(default=8000, alias="ASKDB_API_PORT")
-    api_url: str = Field(default="http://localhost:8000", alias="ASKDB_API_URL")
+    api_host: str = Field(default="127.0.0.1", alias="ASKDB_API_HOST")
+    api_port: int = Field(default=8008, alias="ASKDB_API_PORT")
+    api_url: str = Field(default="http://127.0.0.1:8008", alias="ASKDB_API_URL")
 
     # Pricing estimates (USD per 1M tokens for Gemini 2.5 Flash) for eval cost tracking
     input_cost_per_1m_usd: float = Field(default=0.15, alias="ASKDB_INPUT_COST_PER_1M_USD")
@@ -80,6 +84,14 @@ class Settings(BaseSettings):
         return frozenset(
             s.strip().lower() for s in self.allowed_schemas_raw.split(",") if s.strip()
         )
+
+    @property
+    def fallback_llm_models(self) -> list[str]:
+        return [
+            m.strip()
+            for m in self.fallback_llm_models_raw.split(",")
+            if m.strip() and m.strip() != self.llm_model
+        ]
 
 
 @lru_cache(maxsize=1)

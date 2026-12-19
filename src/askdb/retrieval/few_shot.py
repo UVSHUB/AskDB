@@ -6,6 +6,7 @@ indexed or returned as a few-shot example.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from collections import Counter
@@ -92,11 +93,26 @@ class FewShotRetriever:
                 google_api_key=self.settings.google_api_key,
                 vertexai=self.settings.use_vertexai,
             )
-            vecs = self._embedder.embed_documents([e.question for e in self._examples])
+            questions = [e.question for e in self._examples]
+            cache_key = hashlib.sha256(
+                f"{self.settings.embedding_model}\n".join(questions).encode("utf-8")
+            ).hexdigest()[:16]
+            cache_file = PROJECT_ROOT / ".cache" / f"fewshot_emb_{cache_key}.npy"
+            if cache_file.exists():
+                try:
+                    loaded = np.load(cache_file)
+                    if loaded.shape[0] == len(questions):
+                        self._embeddings = loaded
+                        return
+                except Exception:
+                    pass
+            vecs = self._embedder.embed_documents(questions)
             arr = np.asarray(vecs, dtype=np.float32)
             norms = np.linalg.norm(arr, axis=1, keepdims=True)
             norms[norms == 0] = 1.0
             self._embeddings = arr / norms
+            cache_file.parent.mkdir(parents=True, exist_ok=True)
+            np.save(cache_file, self._embeddings)
         except Exception:
             self._embeddings = None
 
